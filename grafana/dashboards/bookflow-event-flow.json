@@ -1,0 +1,143 @@
+{
+  "id": null,
+  "uid": "bookflow-event-flow",
+  "title": "Create-order event flow",
+  "description": "End-to-end view of the create-order path: HTTP into demo-create-order-command, Kafka publish, consume by demo-create-order-audit, MongoDB upsert. Populated by the OTel Java agent on each Spring Boot service. Run the k6 resource in Tilt to drive traffic.",
+  "tags": ["bookflow", "event-flow"],
+  "timezone": "browser",
+  "schemaVersion": 37,
+  "version": 0,
+  "refresh": "10s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "How to read this dashboard",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 4 },
+      "options": {
+        "mode": "markdown",
+        "content": "**1. JVM heap** — sanity check that every service is up and emitting metrics.\n**2. HTTP request rate / p95** — populates as soon as the `k6` Tilt resource is running, or anyone curls `POST /v1/x1wwg6t2hdc5ukvejdf5`.\n**3. Service map** — open *Explore → Tempo → Service Graph*. The topology auto-populates from spans: you'll see `demo-create-order-command` → Kafka → `demo-create-order-audit` → MongoDB.\n**4. Logs and traces** — pick any trace ID from Explore → Tempo Search, then click into the span to jump back to the correlated Loki logs."
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "JVM heap used — all demo services",
+      "datasource": { "uid": "prometheus", "type": "prometheus" },
+      "gridPos": { "x": 0, "y": 4, "w": 24, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by (service_name) (jvm_memory_used_bytes{service_name=~\"demo-.*\"})",
+          "legendFormat": "{{service_name}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decbytes",
+          "color": { "mode": "palette-classic" }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "table", "placement": "right" }
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "HTTP request rate — demo-create-order-command",
+      "datasource": { "uid": "prometheus", "type": "prometheus" },
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by (http_response_status_code) (rate(http_server_request_duration_seconds_count{service_name=\"demo-create-order-command\"}[1m]))",
+          "legendFormat": "HTTP {{http_response_status_code}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "reqps" },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "HTTP p95 latency — demo-create-order-command",
+      "datasource": { "uid": "prometheus", "type": "prometheus" },
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{service_name=\"demo-create-order-command\"}[5m])))",
+          "legendFormat": "p95",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "s" },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Kafka producer — messages published (demo-create-order-command)",
+      "datasource": { "uid": "prometheus", "type": "prometheus" },
+      "gridPos": { "x": 0, "y": 20, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(messaging_publish_duration_count{service_name=\"demo-create-order-command\"}[1m]))",
+          "legendFormat": "published/sec",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ops" },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Kafka consumer — messages processed (demo-create-order-audit)",
+      "datasource": { "uid": "prometheus", "type": "prometheus" },
+      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(messaging_process_duration_count{service_name=\"demo-create-order-audit\"}[1m]))",
+          "legendFormat": "consumed/sec",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ops" },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "k6 — synthetic request rate and p95",
+      "datasource": { "uid": "prometheus", "type": "prometheus" },
+      "gridPos": { "x": 0, "y": 28, "w": 24, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(k6_http_reqs_total[1m]))",
+          "legendFormat": "requests/sec",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(k6_http_req_duration_seconds_bucket[1m])))",
+          "legendFormat": "p95 latency (s)",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short" },
+        "overrides": []
+      }
+    }
+  ]
+}

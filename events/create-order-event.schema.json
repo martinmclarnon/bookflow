@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bookflow.local/events/create-order-event.schema.json",
+  "title": "CreateOrderEvent",
+  "description": "Fact-of-record that a user submitted an order. Published to Kafka topic 'create-order' by demo-create-order-command after a successful HTTP POST. Subscribers MUST treat this as an immutable record of intent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "bookId", "userId", "quantity", "orderDate"],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Stable identity of this event. Subscribers MUST use this as their idempotency key — replays of the same eventId represent the same intent, not a new one."
+    },
+    "bookId": {
+      "type": "string",
+      "description": "Identifier of the book being ordered."
+    },
+    "userId": {
+      "type": "string",
+      "description": "Identifier of the ordering user."
+    },
+    "quantity": {
+      "type": "string",
+      "description": "Quantity requested. Typed as string for demo simplicity — see PEDAGOGICAL_SMELLS.md for the discussion about why a stricter type would be better in production."
+    },
+    "orderDate": {
+      "type": "string",
+      "description": "Free-form date string supplied by the client. No format is enforced — another deliberate weakness; see PEDAGOGICAL_SMELLS.md."
+    }
+  }
+}

@@ -1,0 +1,91 @@
+@startuml C4_Container
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+left to right direction
+LAYOUT_WITH_LEGEND()
+title Container Diagram – BookFlow (Event-Driven Bookstore Teaching Platform)
+
+Person(shopper, "Shopper", "End user browsing books, reading blog posts, placing orders")
+Person(developer, "Developer / Audience", "Engineer watching the demo through Tilt UI, Grafana, AKHQ and pgAdmin")
+
+System_Boundary(store, "Store Domain") {
+   Container(store_frontend, "Store Frontend", "Vue 3, served by Nginx (port 8083)", "Browses the book inventory and submits orders")
+   Container(bff_inventory, "Inventory BFF", "Kotlin / Spring Boot 3 (port 8082)", "Read-side query API: paginated book list backed by JPA")
+   Container(create_order_command, "Create-Order Command", "Kotlin / Spring Boot 3 (port 8084)", "Write-side endpoint: accepts orders, publishes CreateOrderEvent to Kafka, returns 202 Accepted")
+   Container(create_order_audit, "Create-Order Audit", "Kotlin / Spring Boot 3 (port 8085)", "Consumer in the 'notification' group: persists every CreateOrderEvent into MongoDB for audit")
+   ContainerDb(store_db, "Store DB", "PostgreSQL 17 (host port 5433)", "Book inventory tables")
+   Container(store_migrations, "Store DB Migrations", "Liquibase (run-to-completion)", "Applies the store schema on startup; kept alive with tail -f /dev/null")
+}
+
+System_Boundary(marketing, "Marketing Domain") {
+   Container(bff_blog, "Blog BFF", "Kotlin / Spring Boot 3 (port 8081)", "Read-side query API: paginated blog posts backed by JPA")
+   ContainerDb(marketing_db, "Marketing DB", "PostgreSQL 17 (port 5432)", "Blog content tables")
+   Container(marketing_migrations, "Marketing DB Migrations", "Liquibase (run-to-completion)", "Applies the marketing schema on startup; kept alive with tail -f /dev/null")
+}
+
+System_Boundary(messaging, "Messaging & Storage Infrastructure") {
+   Container(zookeeper, "ZooKeeper", "Confluent cp-zookeeper 7.0.1", "Cluster coordinator for the Kafka broker")
+   Container(kafka, "Kafka Broker", "Confluent cp-kafka 7.0.1 (single broker, RF=1)", "Hosts the 'create-order' topic — deliberately single-partition for the demo")
+   Container(akhq, "AKHQ", "tchiotludo/akhq 0.27.1 (port 8080)", "Web UI for browsing Kafka topics, consumer groups and messages live during the demo")
+   ContainerDb(mongodb, "MongoDB", "mongo 6.0.6 (port 27017)", "demo-audit database — audit collection holds every consumed CreateOrderEvent")
+   Container(pgadmin, "pgAdmin", "dpage/pgadmin4 9.15 (port 8090)", "Web UI for inspecting both PostgreSQL databases during the demo")
+}
+
+System_Boundary(observability, "Observability Stack (otel-lgtm)") {
+   Container(otel_collector, "OTel Collector", "OTLP gRPC 4317 / HTTP 4318", "Single ingestion endpoint for all four Spring Boot services (auto-instrumented by the OTel Java agent)")
+   Container(tempo, "Grafana Tempo", "Tracing backend", "Stores distributed traces — one trace covers HTTP -> Kafka publish -> consume -> MongoDB upsert")
+   Container(loki, "Grafana Loki", "Logging backend", "Stores application logs, correlated to traces via trace_id")
+   Container(mimir, "Mimir / Prometheus", "Metrics backend", "Stores Spring Boot, JVM and k6 metrics")
+   Container(grafana_ui, "Grafana UI", "Grafana OSS (port 3000)", "Dashboards (incl. the curated /d/bookflow-event-flow board), Explore, Service Graph")
+}
+
+System_Boundary(synthetic, "Synthetic Load (opt-in)") {
+   Container(k6, "k6 Load Generator", "grafana/k6 0.55.0", "Optional Tilt-triggered job: POSTs orders at ~2 req/s so the system can be observed under steady load")
+}
+
+' ── Shopper journeys (synchronous HTTP) ──────────────────────────────────────
+Rel(shopper, store_frontend, "Browses books, submits orders", "HTTPS")
+Rel(store_frontend, bff_inventory, "Fetches book list", "HTTPS / JSON")
+Rel(store_frontend, create_order_command, "Submits order", "HTTPS / JSON")
+Rel(shopper, bff_blog, "Reads blog posts", "HTTPS / JSON")
+
+' ── Read-side data access ────────────────────────────────────────────────────
+Rel(bff_inventory, store_db, "Queries books", "JDBC")
+Rel(bff_blog, marketing_db, "Queries blog posts", "JDBC")
+
+' ── Asynchronous event flow ──────────────────────────────────────────────────
+Rel(create_order_command, kafka, "Publishes CreateOrderEvent", "Kafka producer, topic: create-order")
+Rel(kafka, create_order_audit, "Delivers CreateOrderEvent", "Kafka consumer, group: notification")
+Rel(create_order_audit, mongodb, "Upserts audit document", "MongoDB driver")
+
+' ── Schema migrations ────────────────────────────────────────────────────────
+Rel(store_migrations, store_db, "Applies schema on startup", "JDBC / Liquibase")
+Rel(marketing_migrations, marketing_db, "Applies schema on startup", "JDBC / Liquibase")
+
+' ── Messaging infrastructure ─────────────────────────────────────────────────
+Rel(kafka, zookeeper, "Cluster coordination", "ZAB")
+Rel(akhq, kafka, "Browses topics & consumer groups", "Kafka admin client")
+Rel(pgadmin, store_db, "Inspects data", "JDBC")
+Rel(pgadmin, marketing_db, "Inspects data", "JDBC")
+
+' ── Telemetry export (OTel Java agent — auto-instrumented) ───────────────────
+Rel(bff_blog, otel_collector, "Exports traces / metrics / logs", "OTLP HTTP")
+Rel(bff_inventory, otel_collector, "Exports traces / metrics / logs", "OTLP HTTP")
+Rel(create_order_command, otel_collector, "Exports traces / metrics / logs", "OTLP HTTP")
+Rel(create_order_audit, otel_collector, "Exports traces / metrics / logs", "OTLP HTTP")
+Rel(otel_collector, tempo, "Routes traces")
+Rel(otel_collector, loki, "Routes logs")
+Rel(otel_collector, mimir, "Routes metrics")
+Rel(grafana_ui, tempo, "Queries traces")
+Rel(grafana_ui, loki, "Queries logs")
+Rel(grafana_ui, mimir, "Queries metrics")
+
+' ── Synthetic load ───────────────────────────────────────────────────────────
+Rel(k6, create_order_command, "POSTs orders at constant rate", "HTTPS / JSON")
+Rel(k6, mimir, "Writes load-test metrics", "Prometheus remote-write")
+
+' ── Developer / audience access ──────────────────────────────────────────────
+Rel(developer, grafana_ui, "Watches dashboards, Explore, Service Graph", "HTTPS")
+Rel(developer, akhq, "Watches Kafka topics live", "HTTPS")
+Rel(developer, pgadmin, "Inspects PostgreSQL data", "HTTPS")
+
+@enduml
