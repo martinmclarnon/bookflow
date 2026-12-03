@@ -250,14 +250,23 @@ No data requirement. The services' BDD tests use in-memory fixtures and the Cucu
 |---|---|---|---|
 | SEC1–SEC4 | `ci-workflow.test.sh` security tests | pass | Each test mutation-checked against an insecure workflow (write token, job permissions, `pull_request_target`, tag pin, pin without version, secret, PR title in `run:`): all caught. No secrets: none referenced. |
 | PERF1 | `test_concurrency_cancels_superseded` + cancelled run | pass | Run [47121696362](https://github.com/martinmclarnon/bookflow/actions/runs/47121696362) cancelled by [47121756259](https://github.com/martinmclarnon/bookflow/actions/runs/47121756259) |
-| PERF2 | `test_dependency_caching` + cache-hit run | pass (npm); Gradle after merge | npm hit in [47121089889](https://github.com/martinmclarnon/bookflow/actions/runs/47121089889). Gradle: PR builds only read the cache, so the hit shows on the first PR after `main` writes it. **To confirm after merge.** |
+| PERF2 | `test_dependency_caching` + cache-hit run | pass | npm hit in [47121089889](https://github.com/martinmclarnon/bookflow/actions/runs/47121089889). Gradle: confirmed after merge. Run [47123507104](https://github.com/martinmclarnon/bookflow/actions/runs/47123507104) on `main` wrote the cache, and its rerun of create-order-command restored it (`Basic caching restored from cache key: setup-java-Linux-x64-gradle-…`), building in 50 s against about 1 min 15 s cold. |
 | F1–F3 | workflow tests + green run | pass | [47120605751](https://github.com/martinmclarnon/bookflow/actions/runs/47120605751): `changes`, four `services` legs, `frontend`, `docs`, `ci-passed` all passed |
 | F4 | `changed-areas.sh` unit tests | pass | 9 cases, including marketing-only and a look-alike path. A real marketing-only PR is **to confirm after merge** (this PR changes `.github/`, which runs everything by design). |
 | F5 | `ci-summary.sh` unit tests + deliberate-failure run | pass | 7 cases; run [47121089889](https://github.com/martinmclarnon/bookflow/actions/runs/47121089889) |
 | F6 | `test_ci_duration_recorded` | pass | `docs/runtime-truth/slos.md`: p50 2 min 1 s |
-| Done | `ci-gate.sh`: every check on the PR passed | pending | The final run on PR #69 |
+| Done | `ci-gate.sh`: every check on the PR passed | pass | Run [47122597187](https://github.com/martinmclarnon/bookflow/actions/runs/47122597187): all nine checks passed. PR #69 marked ready for review and #17 moved to Done, 2026-12-03. Rebase-merged by the maintainer. |
 
 Not written test-first: `test_adr_0004` was added after ADR-0004 existed, so it was never red. It guards the ADR's contracts from here on.
+
+## After merge
+
+- **First run on `main` failed for an infrastructure reason, then passed.**
+  - Run [47123507104](https://github.com/martinmclarnon/bookflow/actions/runs/47123507104), triggered by the merge of PR #69: `services (src/store/create-order-command)` failed because Maven Central answered `429 Too Many Requests` while Gradle resolved `kotlin-gradle-plugin:1.8.22`.
+  - Nothing in the code had changed since the passing PR run. The cache was empty, so every leg downloaded everything from Maven Central at once.
+  - The failed job was rerun and passed using the cache the other legs had just saved; the run then concluded success.
+  - **Risk to watch:** cold-cache builds can be rate-limited. The cache makes this rarer, but doesn't remove it.
+- **One shared Gradle cache entry.** The basic provider keys the cache on the build files only (`setup-java-Linux-x64-gradle-<hash>`, 158 MB). All four services share one entry, saved by whichever leg finishes first, so a service whose dependencies differ may still download some of them. To be measured on the next PR that touches a service, before anything is changed (YAGNI).
 
 ## Knowledge updates (System 5)
 - **ADR-0004:** CI design. The `ci-passed` name is a contract with #68. Every analysis job from #67 joins `needs`.
