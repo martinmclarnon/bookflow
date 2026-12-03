@@ -14,14 +14,28 @@
 3. The plan's *Definition of Done evidence* table, completed.
 
 ## Every plan includes
-- **Brief:** why the change is made, what changes, what doesn't, and the context it creates.
+- **Task brief:** why the change is made, what changes, what doesn't, and the context it creates.
 - **Definition of Ready gate:** one row per [DoR](../../flow-control/definition-of-ready.md) item, ✅ / ⚠️ exception / ❌.
 - **Acceptance criteria → tests.**
-- **Steps**, test-first (secure → scalable → performant; SRP / KISS / YAGNI).
-- **Observability:** spans, metrics, logs, the SLO and SLI, the dashboard JSON, and the before and after values measured against the baseline.
-- **Recovery:** rollback path; effect on backup, restore, RTO and RPO.
+- **Plan of action**, test-first: red → green → refactor, step by step.
+- **Engineering decisions.** One subsection per discipline, each with the **decision**, **why**, and a **concrete example** (a file path, test name, payload, query, command or config value; not a general statement). "Not applicable" only with the reason.
+  - **TDD:** which tests come first, at which level, in what order.
+  - **SRP:** the units changed or created, and the one reason each has to change.
+  - **KISS:** the simplest design that passes, and the more complex alternative rejected.
+  - **YAGNI:** what was deliberately not built.
+  - **O11y:** spans, metrics and logs and why each exists; the SLO met and the SLI measuring it; the dashboard JSON; before and after values against the baseline.
+  - **Secure:** threats considered; the controls and security tests.
+  - **Scalable:** behaviour as load, data or consumers grow; limits introduced.
+  - **Performant:** targets and how they are measured against the baseline.
+  - **NFRs:** the other non-functional requirements that apply, including recoverability (rollback; effect on backup, restore, RTO and RPO), availability, accessibility and compatibility.
+- **Scope:** **In scope**, with a concrete example of what will exist when done; **Not in scope**, with why and where it's tracked.
+- **Environment data:** if the change needs data, what each environment (local developer stack, CI, reference stack) needs, its source, and a concrete example. Otherwise "No data requirement" and why.
 - **Change Safety gates.**
-- **Out of scope (YAGNI).**
 - **Definition of Done evidence:** `| AC | Test | Result | Evidence |`
 - **Knowledge updates (System 5):** ADRs, C4, runbooks, platform records, glossary, traceability, postmortems.
 - **Raising capability:** who to pair with or involve and what they'll learn; what to share afterwards.
+
+## Story status on the board
+- **In Progress:** set by `/develop` once the story passes the DoR and its branch exists. The story is assigned to the GitHub user who started it.
+- **Done:** set only when **every CI check on the story's pull request has passed**. BookFlow isn't deployed, so passing CI tests are the proof. A local test run, PR approval or merge doesn't move a story to Done. If the pull request has no CI checks, the story stays In Progress.
+- Board **Done** means the change is proven by CI. The remaining [Definition of Done](../definition-of-done.md) items (review against the checklist, knowledge updates, Product Owner acceptance) are checked when the pull request is approved.
