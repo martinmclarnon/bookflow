@@ -141,6 +141,24 @@ test_57_done_exception_recorded() {
     'Done.*documented exception|documented exception.*Done' 'PR #63' 'Product Owner'
 }
 
+# ── CI (#17) ──────────────────────────────────────────────────────────────────
+test_adr_0004() {
+  has test_adr_0004 architectural-decision-records/ADR-0004.md \
+    'Context' 'Options considered' 'Decision' 'Consequences' 'Fitness function' \
+    'ci-passed' '#68' '#67' 'pull_request_target' 'exception'
+}
+
+# F6: the first dx:ci-duration values are recorded, with where they came from.
+test_ci_duration_recorded() {
+  local t=test_ci_duration_recorded row
+  row=$(grep -E '^\| `dx:ci-duration`' docs/runtime-truth/slos.md)
+  if [ -z "$row" ]; then fail "$t" "no dx:ci-duration row"
+  elif printf '%s' "$row" | grep -q 'no CI'; then fail "$t" "still says 'no CI'"
+  elif ! printf '%s' "$row" | grep -qE 'p50 [0-9]+ min [0-9]+ s'; then fail "$t" "no p50 value (as 'p50 <m> min <s> s')"
+  elif ! printf '%s' "$row" | grep -q 'gh run list'; then fail "$t" "source (gh run list) not stated"
+  else pass "$t"; fi
+}
+
 test_links_resolve() {
   # Every relative markdown link in docs/ must point at a file or folder that exists.
   local f link target broken=""
@@ -168,6 +186,8 @@ test_links_resolve
 test_cited_commits_on_main
 test_non_citations_have_reasons
 test_57_done_exception_recorded
+test_adr_0004
+test_ci_duration_recorded
 echo
 if [ "$fails" -eq 0 ]; then echo "PASS: all tests"; else echo "FAIL: $fails test(s)"; fi
 exit $((fails > 0))

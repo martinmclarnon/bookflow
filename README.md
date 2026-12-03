@@ -202,5 +202,19 @@ This will run all feature files located in src/test/resources/features.
 
 Tilt will manage the tests being run via the Dockerfiles.
 
+#### Continuous integration
+
+Every pull request to `main`, and every push to `main`, runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub Actions. Pull requests stay drafts until it passes. The single check to look at is **`ci-passed`**: it fails if any job failed, and names that job.
+
+The jobs, and the same commands to run locally:
+
+| Job | Runs when | Local command |
+|---|---|---|
+| `services (<dir>)` | that service changed | `cd <dir> && ./gradlew test execute-bdd-tests` (JDK 17) |
+| `frontend` | `src/store/frontend` changed | `cd src/store/frontend && npm ci && npm run build` (Node 24) |
+| `docs` | always | `bash docs/tests/operating-model.test.sh && bash .github/tests/ci-workflow.test.sh` |
+
+A push to `main`, or a change under `.github/`, runs every job. Why it's built this way: [ADR-0004](architectural-decision-records/ADR-0004.md).
+
 ### License
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
