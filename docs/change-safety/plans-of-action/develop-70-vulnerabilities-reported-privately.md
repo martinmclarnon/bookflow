@@ -90,7 +90,7 @@ For each step: red (the failing test) → green (the simplest change that passes
   - **Deadlines → #74, semantic:** #74 exists because of this rule, and its body says so.
   - **`docs/tests/operating-model.test.sh` → #66, hotspot:** this story adds tests and their calls at the end of the runner list. #66 isn't started. Note only.
   - **Telemetry exception register → hotspot (same lines):** one row appended. No branch in flight. Note only.
-- **Re-checked before PR:** _to do at step 8_
+- **Re-checked before PR:** 2026-12-03. `main` still at 03279b8, so no rebase was needed. **New: draft PR #82** (`develop/77-ai-reviewer-design-recorded`, #77) touches the **same lines**: a row at the end of the telemetry exception register, plus tests and runner calls at the end of `operating-model.test.sh`. Every change in both branches is an addition, and nothing in either contradicts the other. **Decision (Product Owner, 2026-12-03):** open #70 now; whichever of #70 and #82 merges second rebases onto `main` and keeps both rows and both sets of tests. The ruleset (#68) requires it to be up to date anyway. The two `develop/17-*` branches still belong to merged PRs, so no clash there.
 
 ## Change Safety gates (System 2)
 - [ ] **Analysis:** CI runs the docs tests and the CI workflow tests. No code changes, so there's nothing for #67's tools to scan yet.
@@ -199,9 +199,42 @@ No data requirement: documents and repository settings only.
 | SEC4 | vulnerability-alerts API | | |
 | F1, F2 | `test_security_triage_rules` | | |
 | F3 | `test_readme_knowledge_only_in_repo` | | |
-| Local | platform up through Tilt; storefront loads books | | |
+| Local | platform up through Tilt; storefront loads books | pass | See *Local verification* below. |
 | Review | second-model review of the diff | done | Reviewer on Sonnet (this work: Opus), 2026-12-03. Findings and outcomes in *Second-model review* below. |
 | Done | `ci-gate.sh`: every check on the PR passed | | |
+
+## Local verification
+
+2026-12-03, on the branch at the commit before this record. Run on the maintainer's Mac: macOS 12.7.6, Intel, Docker Desktop 4.41.2 (Engine 28.1.1, 8 CPUs, 12 GB), Tilt v0.33.4.
+
+**Getting there took a detour, now raised as #75.**
+- The installed Docker Desktop 4.43.1 won't start on macOS 12: it needs macOS 13.
+- Colima was tried. On macOS 12 it needs QEMU, which Homebrew had to compile from source; that was stopped after about an hour.
+- **Docker Desktop 4.41.2** is the last release for macOS 12. It was downloaded from Docker's server (`desktop.docker.com/mac/main/amd64/191736/Docker.dmg`) and verified before install:
+  - SHA-256 `51a14a53808659f02b48f571dcf0e3cdb03a7e69cc51cc9ecb519bf6b10403df`
+  - signed by Developer ID Application: Docker Inc (9BNSXJN65R), notarised, accepted by Gatekeeper
+  - minimum macOS 11.0
+
+**What was checked:**
+
+| Check | Command | Result |
+|---|---|---|
+| Every Tilt resource ready | `tilt get uiresources` | all `ok` (19 resources). First start about 25 min, mostly Gradle builds inside the images (E7's inner-loop problem). |
+| Containers | `docker ps` | all up; Kafka, Postgres ×2, Mongo, AKHQ, otel-lgtm and create-order-command report *healthy* |
+| Storefront journey | headless Chrome render of http://localhost:8083 | the DOM lists books ("The Great Gatsby", "To Kill a Mockingbird") |
+| Storefront → BFF wiring | bundle `app.*.js`; request with `Origin: http://localhost:8083` | the bundle calls `localhost:8082/n86e5252c4bve2egkraw/v1/q91ts0d5hix47glh552o`; the BFF returns 200 with `Access-Control-Allow-Origin: http://localhost:8083` |
+| Inventory BFF | `curl …:8082/…?size=3&page=0` | 200, books returned |
+| Blog BFF | `curl …:8081/…` | 200, posts returned |
+| Grafana | `curl :3000/api/health` | 200 |
+
+**Against the ACs and the DoR:**
+- This story changes no runtime, so the platform result proves it **breaks nothing**. The documentation ACs are proven by the docs tests, which pass locally and in CI.
+- The DoR's context of change ("no product runtime change") holds: the branch changes only files under `docs/`.
+- The settings ACs (SEC3, SEC4) were re-checked by API on the same day.
+
+**Found on the way (not caused by this story):**
+- **Zookeeper reports *unhealthy*.** Its healthcheck sends `ruok`, which `cp-zookeeper:7.0.1` rejects ("not in the whitelist"). It has been in `docker-compose.yaml` since the initial commit. Zookeeper works (Kafka connected), and #41 (Kafka without Zookeeper) removes it.
+- **k6 started on its own** when its image built, despite `TRIGGER_MODE_MANUAL`, so the stack was under 2 req/s of order load during the checks. That's harmless here; the README says load is started by hand.
 
 ## Second-model review
 
