@@ -205,6 +205,68 @@ test_links_resolve() {
   if [ -z "$broken" ]; then pass "test_links_resolve"; else fail "test_links_resolve" "broken:$broken"; fi
 }
 
+# ── AI reviewer design (#77, E11) ──────────────────────────────────────────────
+# Each guardrail is anchored to the line of ADR-0005 that states it, so weakening the rule fails CI.
+ADR5=architectural-decision-records/ADR-0005.md
+
+# K1: the decision, the pinned model with explicit effort, and the rerun rule.
+test_adr_0005_decision() {
+  has test_adr_0005_decision "$ADR5" \
+    '^## Context' '^## Options considered' '^## Decision' '^## Consequences' '^## Fitness functions' \
+    '^- \*\*Model:\*\* `claude-opus-5-5`.*effort.*set explicitly' \
+    '^- \*\*Rerun rule:\*\*.*model, prompt or effort.*test set.*#78'
+}
+
+# K1: shadow mode: advice in the job summary, never a required check, never blocks a merge.
+test_adr_0005_shadow_mode() {
+  has test_adr_0005_shadow_mode "$ADR5" \
+    '^- \*\*Shadow mode:\*\*.*job summary only' 'never a required check' 'never blocks a merge' \
+    '^- \*\*Outside `ci-passed`:\*\*.*not in `ci-passed`.s `needs`.*exception.*ADR-0004'
+}
+
+# K1: the off switch runs the reviewer only when the variable is exactly "true".
+test_adr_0005_off_switch() {
+  has test_adr_0005_off_switch "$ADR5" \
+    '^- \*\*Off switch:\*\*.*`AI_REVIEW_ENABLED`.*only when it is exactly `true`'
+}
+
+# K1: what the reviewer may see and which permissions and triggers it may use.
+test_adr_0005_data_boundary() {
+  has test_adr_0005_data_boundary "$ADR5" \
+    '^- \*\*Data sent:\*\*.*only the pull request.s diff and files under `docs/`' \
+    '^- \*\*Never sent:\*\*.*secrets.*environment values.*CI logs' \
+    '^- \*\*Skipped:\*\*.*forks.*Dependabot.*no secrets' \
+    '^- \*\*Permissions:\*\*.*`contents: read`' \
+    '^- \*\*Trigger:\*\*.*`pull_request`.*never `pull_request_target`' \
+    '^- \*\*Telemetry:\*\*.*prompt and response content is never recorded'
+}
+
+# K1: refusals and failures are "no review", with no fallback to an unproven model.
+test_adr_0005_refusals() {
+  has test_adr_0005_refusals "$ADR5" \
+    '^- \*\*Refusals and failures:\*\*.*"no review".*no fallback to a model that has not passed the test set'
+}
+
+# K2 (refined 2026-12-03): ADR-0005 is linked from c4.md and from ADR-0004's Consequences.
+test_adr_0005_linked() {
+  has test_adr_0005_linked docs/architecture/c4.md '\]\(\.\./\.\./architectural-decision-records/ADR-0005\.md\)'
+  has test_adr_0005_linked architectural-decision-records/ADR-0004.md '\]\(ADR-0005\.md\).*AI reviewer.*`ci-passed`'
+}
+
+# K3: c4.md records the Claude API as an external system used by CI, pending #59.
+test_c4_records_claude_api() {
+  has test_c4_records_claude_api docs/architecture/c4.md \
+    '^\*\*External system: Claude API\*\*.*CI.*AI reviewer.*#59'
+}
+
+# The docs-only exception for #77, and the term the ADR introduces.
+test_77_exception_recorded() {
+  has test_77_exception_recorded docs/runtime-truth/telemetry-standard.md \
+    '^\| 2026-12-03 \| \[#77\].*\| All signals \| Documentation only.*\| Product Owner, 2026-12-03'
+  has test_77_exception_recorded docs/requirements/glossary.md \
+    '^\| Shadow mode \|.*advice only.*never blocks.*never approves'
+}
+
 echo "Operating model documentation tests (#57)"
 test_structure
 test_readme_maps_existing_docs
@@ -224,6 +286,14 @@ test_ci_duration_recorded
 test_security_policy
 test_security_triage_rules
 test_readme_knowledge_only_in_repo
+test_adr_0005_decision
+test_adr_0005_shadow_mode
+test_adr_0005_off_switch
+test_adr_0005_data_boundary
+test_adr_0005_refusals
+test_adr_0005_linked
+test_c4_records_claude_api
+test_77_exception_recorded
 echo
 if [ "$fails" -eq 0 ]; then echo "PASS: all tests"; else echo "FAIL: $fails test(s)"; fi
 exit $((fails > 0))
