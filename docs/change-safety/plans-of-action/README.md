@@ -11,7 +11,18 @@
 ## Order of commits
 1. The plan, on its own (`docs: plan of action for #<n>`), once approved.
 2. The change, in test-first commits.
-3. The plan's *Definition of Done evidence* table, completed.
+3. The plan's *Definition of Done evidence* table, completed. Cite evidence by pull request number (see below).
+
+## Citing evidence
+
+A plan is read long after its branch is gone, so its evidence must still resolve then.
+
+- **Cite the pull request number** for anything on the story's own branch: "plan committed first (PR #63)". A pull request number survives every merge method.
+- **Cite a commit hash only if it is reachable from `main`.** Rebase and squash merges give a branch's commits new hashes, so a hash copied from the branch stops resolving once the branch is deleted. After merge, the `main` hash can be added beside the PR: "PR #63; on `main` as `01fa229`".
+- **Never rely on a hash because it exists in your clone.** A local clone keeps a deleted branch's commits for a while, so "it works for me" proves nothing.
+- **Naming a hash on purpose** (for example, to describe a defect) is allowed only if it is listed, with the file and a reason, in [`docs/tests/known-non-citations.txt`](../../tests/known-non-citations.txt).
+
+`test_cited_commits_on_main` in [`docs/tests/operating-model.test.sh`](../../tests/operating-model.test.sh) enforces this for every plan, ADR and other document in `docs/`. It needs the repository's full history: in CI, check out with `fetch-depth: 0` (#17).
 
 ## Every plan includes
 - **Task brief:** why the change is made, what changes, what doesn't, and the context it creates.

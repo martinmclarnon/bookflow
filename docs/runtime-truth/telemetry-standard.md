@@ -40,4 +40,5 @@ Any change that doesn't add the telemetry this standard requires is listed here.
 
 | Date | Change | What is excepted | Why | Agreed by |
 |---|---|---|---|---|
-| 2026-12-03 | [#57](https://github.com/martinmclarnon/bookflow/issues/57) Operating model docs | All signals | Documentation only; nothing runs or emits | Proposed in #57; approved when its PR is approved |
+| 2026-12-03 | [#57](https://github.com/martinmclarnon/bookflow/issues/57) Operating model docs | All signals | Documentation only; nothing runs or emits | Product Owner: approved with PR #63, merged 2026-12-03 |
+| 2026-12-03 | [#64](https://github.com/martinmclarnon/bookflow/issues/64) Plans cite evidence that survives merging | All signals | Documentation and a docs test only; nothing runs or emits | Product Owner, 2026-12-03 |
