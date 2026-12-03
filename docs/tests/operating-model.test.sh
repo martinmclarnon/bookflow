@@ -160,30 +160,34 @@ test_ci_duration_recorded() {
 }
 
 # ── Security policy and triage (#70) ──────────────────────────────────────────
+# Patterns are anchored to the line that states each rule, so unrelated text elsewhere can't satisfy them
+# (tightened after the second-model review).
+
 # SEC1: what a researcher needs, and the response times the Product Owner set (2026-12-03).
 test_security_policy() {
   has test_security_policy docs/SECURITY.md \
-    'Supported versions' '`main`' \
-    'https://github\.com/martinmclarnon/bookflow/security/advisories/new' \
+    '^## Supported versions' '^Only the `main` branch is supported' \
+    '^Report it privately' '^\*\*https://github\.com/martinmclarnon/bookflow/security/advisories/new\*\*$' \
     'never[^.]{0,30}public issue' \
-    '5 working days' '15 working days' \
-    'pull request' 'publish'
+    'acknowledge.*\*\*5 working days\*\*' 'assess.*\*\*15 working days\*\*' \
+    'fix it through a normal pull request' 'publish the security advisory'
 }
 
 # F1, F2: where findings live, who triages, how fast, how to dismiss, and from when.
 test_security_triage_rules() {
-  local f=docs/change-safety/analysis-rules.md
-  has test_security_triage_rules $f \
-    '^## Security findings' 'Security tab' 'maintainer' 'DevSecOps' \
-    '\| *Critical *\| *14 days' '\| *High *\| *30 days' '\| *Medium *\| *90 days' '\| *Low *\|.*next dependency refresh' \
-    'reason' '#67' 'after #70 merge' '#74' \
-    'Partly tailored' 'tool table.*#67'
+  has test_security_triage_rules docs/change-safety/analysis-rules.md \
+    '^## Security findings' '^\*\*Where they live:\*\*.*Security tab' '^\*\*Who triages:\*\* the maintainer, in the DevSecOps role' \
+    '\| *Critical *\| *14 days' '\| *High *\| *30 days' '\| *Medium \(GitHub: moderate\) *\| *90 days' '\| *Low *\|.*next dependency refresh' \
+    '^\*\*Dismissing a finding:\*\*.*reason for that alert type.*comment.*links the story or decision' \
+    '^\*\*From when:\*\*.*alerts opened after #70 merges.*were open before that.*are triaged by \[#74\]' \
+    '^\*\*Status: Partly tailored\.\*\*.*tool table below is still the generic template.*#67'
 }
 
 # F3: knowledge lives only in this repository, never in the wiki; SECURITY.md is on the map.
 test_readme_knowledge_only_in_repo() {
   has test_readme_knowledge_only_in_repo docs/README.md \
-    'only in this repository' 'never in the GitHub Wiki' 'Wiki is disabled' 'skip(s)? pull requests' '\(SECURITY\.md\)'
+    '^[0-9]+\. \*\*Knowledge lives only in this repository\*\*.*never in the GitHub Wiki.*Wiki is disabled.*skip pull requests' \
+    '^\| \[SECURITY\.md\]\(SECURITY\.md\) \|'
 }
 
 test_links_resolve() {
