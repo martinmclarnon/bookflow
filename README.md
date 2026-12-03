@@ -176,6 +176,7 @@ The four Spring Boot services run with the OpenTelemetry Java agent attached (au
 #### Architecture and discussion documents
 | Document | Purpose |
 |---|---|
+| [docs/](docs/README.md) | **Start here.** The team's operating model: Definition of Ready and Done, review checklist, plans of action, SLOs, release and recovery policy ([ADR-0003](architectural-decision-records/ADR-0003.md)). |
 | [EVENT_MAP.md](EVENT_MAP.md) | Publisher/subscriber map showing how user actions translate into Kafka events and downstream side-effects. |
 | [events/](events/) | Canonical event-contract directory — JSON schemas that all producers and consumers must conform to. |
 | [PEDAGOGICAL_SMELLS.md](PEDAGOGICAL_SMELLS.md) | Commentary track for the demo — which smells in this codebase are deliberate (and which were fixed in the SOLID refactor), plus the talking point each represents. |
