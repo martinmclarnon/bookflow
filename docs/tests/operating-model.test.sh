@@ -67,11 +67,71 @@ PLAN_SECTIONS=('Task brief|## Brief' 'Plan of action|## Steps' '## Engineering d
 test_plan_format_documented() {
   has test_plan_format_documented docs/change-safety/plans-of-action/README.md \
     'committed with' 'task brief' 'plan of action' 'TDD' 'SRP' 'KISS' 'YAGNI' 'O11y' 'Secure' 'Scalable' 'Performant' 'NFRs' \
-    'In scope' 'Not in scope' 'Environment data' 'concrete example' 'In Progress' 'Done'
+    'In scope' 'Not in scope' 'Environment data' 'concrete example' 'In Progress' 'Done' \
+    '## Citing evidence' 'pull request number' 'reachable from .main.'
 }
 
 test_plan_present() {
   has test_plan_present docs/change-safety/plans-of-action/develop-57-operating-model-docs.md "${PLAN_SECTIONS[@]}"
+}
+
+# ── Cited commits (#64) ───────────────────────────────────────────────────────
+# A plan or ADR may cite a commit only if it is on main. Rebase and squash merges give a
+# branch's commits new hashes, so a hash cited before merge stops resolving once the branch
+# objects are gone. Existence isn't enough: a local clone can still hold a deleted branch's
+# commits, so the check is reachability from main.
+
+NON_CITATIONS=docs/tests/known-non-citations.txt
+
+# Prints "file:line:hash" for every hash-like word in plans, ADRs and other docs:
+# a whole word of 7-40 lowercase hex characters with at least one digit and one letter.
+# Only tokens matching that pattern reach git, so document text can't inject options.
+hash_candidates() {
+  local f line tok
+  find docs architectural-decision-records -name '*.md' -not -name '_template.md' | sort | while IFS= read -r f; do
+    grep -noE '\b[0-9a-f]{7,40}\b' "$f" | while IFS=: read -r line tok; do
+      case "$tok" in *[0-9]*) ;; *) continue ;; esac
+      case "$tok" in *[a-f]*) ;; *) continue ;; esac
+      printf '%s:%s:%s\n' "$f" "$line" "$tok"
+    done
+  done
+}
+
+# True if the hash is listed in the non-citations allowlist (mentioned on purpose, not cited as evidence).
+is_non_citation() {
+  [ -f "$NON_CITATIONS" ] && grep -qE "^$1([[:space:]]|$)" "$NON_CITATIONS"
+}
+
+test_cited_commits_on_main() {
+  local t=test_cited_commits_on_main base f line h bad=""
+  if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "true" ]; then
+    fail "$t" "needs full history (fetch-depth: 0); this clone is shallow, so cited commits can't be checked"; return
+  fi
+  base=origin/main
+  git rev-parse -q --verify "$base^{commit}" >/dev/null || base=main
+  git rev-parse -q --verify "$base^{commit}" >/dev/null || { fail "$t" "no origin/main or main to check against"; return; }
+  while IFS=: read -r f line h; do
+    is_non_citation "$h" && continue
+    git merge-base --is-ancestor "$h" "$base" 2>/dev/null || bad="$bad
+        $f:$line $h is not on $base. Cite the PR, or the commit's hash on main."
+  done < <(hash_candidates)
+  if [ -z "$bad" ]; then pass "$t"; else fail "$t" "$bad"; fi
+}
+
+test_non_citations_have_reasons() {
+  local t=test_non_citations_have_reasons bad="" h reason
+  [ -f "$NON_CITATIONS" ] || { fail "$t" "missing $NON_CITATIONS"; return; }
+  while read -r h reason; do
+    case "$h" in ''|\#*) continue ;; esac
+    if ! printf '%s' "$h" | grep -qE '^[0-9a-f]{7,40}$'; then bad="$bad [$h: not a hash]"
+    elif [ -z "$reason" ]; then bad="$bad [$h: no reason]"; fi
+  done < "$NON_CITATIONS"
+  if [ -z "$bad" ]; then pass "$t"; else fail "$t" "allowlist lines need '<hash>  <reason>':$bad"; fi
+}
+
+test_57_done_exception_recorded() {
+  has test_57_done_exception_recorded docs/change-safety/plans-of-action/develop-57-operating-model-docs.md \
+    'Done.*documented exception|documented exception.*Done' 'PR #63' 'Product Owner'
 }
 
 test_links_resolve() {
@@ -98,6 +158,9 @@ test_adr_0003
 test_plan_format_documented
 test_plan_present
 test_links_resolve
+test_cited_commits_on_main
+test_non_citations_have_reasons
+test_57_done_exception_recorded
 echo
 if [ "$fails" -eq 0 ]; then echo "PASS: all tests"; else echo "FAIL: $fails test(s)"; fi
 exit $((fails > 0))
