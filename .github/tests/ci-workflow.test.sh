@@ -96,9 +96,12 @@ test_concurrency_cancels_superseded() {
 }
 
 # PERF2: Gradle (per job) and npm dependencies are cached.
+# Gradle uses the open-source (MIT) basic cache provider. The default, "enhanced", is a closed-source
+# component under Gradle's separate terms of use, which nobody has agreed to for this repo.
+# Pull request builds only read the Gradle cache; pushes to main write it (setup-gradle's default).
 test_dependency_caching() {
   local t=test_dependency_caching; need_wf $t || return
-  has_all $t "$(cat "$WF")" 'uses: gradle/actions/setup-gradle@' 'cache: npm' \
+  has_all $t "$(cat "$WF")" 'uses: gradle/actions/setup-gradle@' 'cache-provider: basic' 'cache: npm' \
     'cache-dependency-path: src/store/frontend/package-lock\.json'
 }
 
