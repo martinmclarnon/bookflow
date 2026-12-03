@@ -59,9 +59,19 @@ test_adr_0003() {
     'operating model' 'Context' 'Decision' 'Consequences' 'Fitness function'
 }
 
+# The sections every plan of action must contain (docs/change-safety/plans-of-action/README.md)
+PLAN_SECTIONS=('Task brief|## Brief' 'Plan of action|## Steps' '## Engineering decisions'
+  '### TDD' '### SRP' '### KISS' '### YAGNI' '### O11y' '### Secure' '### Scalable' '### Performant' '### NFRs'
+  '### In scope' '### Not in scope' '## Environment data' 'Example' 'Definition of Done evidence' 'Knowledge updates' 'Raising capability')
+
+test_plan_format_documented() {
+  has test_plan_format_documented docs/change-safety/plans-of-action/README.md \
+    'committed with' 'task brief' 'plan of action' 'TDD' 'SRP' 'KISS' 'YAGNI' 'O11y' 'Secure' 'Scalable' 'Performant' 'NFRs' \
+    'In scope' 'Not in scope' 'Environment data' 'concrete example' 'In Progress' 'Done'
+}
+
 test_plan_present() {
-  has test_plan_present docs/change-safety/plans-of-action/develop-57-operating-model-docs.md \
-    'Definition of Done evidence' 'Knowledge updates' 'Raising capability'
+  has test_plan_present docs/change-safety/plans-of-action/develop-57-operating-model-docs.md "${PLAN_SECTIONS[@]}"
 }
 
 test_links_resolve() {
@@ -85,6 +95,7 @@ test_dod
 test_review_checklist
 test_recovery_plan
 test_adr_0003
+test_plan_format_documented
 test_plan_present
 test_links_resolve
 echo
