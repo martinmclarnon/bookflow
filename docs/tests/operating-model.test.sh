@@ -207,38 +207,53 @@ test_links_resolve() {
 
 # ── AI reviewer design (#77, E11) ──────────────────────────────────────────────
 # Each guardrail is anchored to the line of ADR-0005 that states it, so weakening the rule fails CI.
+# Tightened after the second-model review (2026-12-03): one pattern per rule line, closed where a list could grow.
 ADR5=architectural-decision-records/ADR-0005.md
 
 # K1: the decision, the pinned model with explicit effort, and the rerun rule.
 test_adr_0005_decision() {
   has test_adr_0005_decision "$ADR5" \
     '^## Context' '^## Options considered' '^## Decision' '^## Consequences' '^## Fitness functions' \
-    '^- \*\*Model:\*\* `claude-opus-5-5`.*effort.*set explicitly' \
+    '^- \*\*Model:\*\* `claude-opus-5-5`.*pinned by its exact ID.*effort.*set explicitly' \
     '^- \*\*Rerun rule:\*\*.*model, prompt or effort.*test set.*#78'
 }
 
-# K1: shadow mode: advice in the job summary, never a required check, never blocks a merge.
+# K1: shadow mode, in its own workflow, never required, never blocking.
 test_adr_0005_shadow_mode() {
   has test_adr_0005_shadow_mode "$ADR5" \
-    '^- \*\*Shadow mode:\*\*.*job summary only' 'never a required check' 'never blocks a merge' \
-    '^- \*\*Outside `ci-passed`:\*\*.*not in `ci-passed`.s `needs`.*exception.*ADR-0004'
+    '^- \*\*Shadow mode:\*\*.*job summary only.*never a required check.*never blocks a merge' \
+    '^- \*\*Separate workflow:\*\*.*`\.github/workflows/ai-review\.yml`.*`ci\.yml`.*unchanged' \
+    '^- \*\*Never required:\*\*.*ruleset.*only `ci-passed`.*#68' \
+    '^- \*\*Size and time limits:\*\*.*diff.*time'
 }
 
-# K1: the off switch runs the reviewer only when the variable is exactly "true".
+# K1: the off switch, and how forks and Dependabot are detected.
 test_adr_0005_off_switch() {
   has test_adr_0005_off_switch "$ADR5" \
-    '^- \*\*Off switch:\*\*.*`AI_REVIEW_ENABLED`.*only when it is exactly `true`'
+    '^- \*\*Off switch:\*\*.*`AI_REVIEW_ENABLED`.*only when it is exactly `true`.*shown as skipped' \
+    '^- \*\*Skipped:\*\*.*forks.*Dependabot.*`github\.event\.pull_request\.head\.repo\.full_name`'
 }
 
-# K1: what the reviewer may see and which permissions and triggers it may use.
+# K1: what the reviewer may see, run and write, with which permissions and trigger.
 test_adr_0005_data_boundary() {
   has test_adr_0005_data_boundary "$ADR5" \
-    '^- \*\*Data sent:\*\*.*only the pull request.s diff and files under `docs/`' \
+    '^- \*\*Data sent:\*\* only the pull request.s diff and the files under `docs/` from the base branch\.$' \
     '^- \*\*Never sent:\*\*.*secrets.*environment values.*CI logs' \
-    '^- \*\*Skipped:\*\*.*forks.*Dependabot.*no secrets' \
+    '^- \*\*Executes nothing:\*\*.*nothing from the pull request.s checkout' \
     '^- \*\*Permissions:\*\*.*`contents: read`' \
     '^- \*\*Trigger:\*\*.*`pull_request`.*never `pull_request_target`' \
+    '^- \*\*Untrusted input:\*\*.*no tools.*no write access' \
+    '^- \*\*Output handling:\*\*.*`\$GITHUB_STEP_SUMMARY`.*never.*stdout.*`\$GITHUB_OUTPUT`.*never executed' \
     '^- \*\*Telemetry:\*\*.*prompt and response content is never recorded'
+}
+
+# K1: the API key's protection, and the risk that remains.
+test_adr_0005_key_protection() {
+  has test_adr_0005_key_protection "$ADR5" \
+    '^- \*\*API key:\*\*.*dedicated.*hard.*spend cap.*rotat' \
+    '^- \*\*Environment:\*\*.*`ai-review`.*approval.*`\.github/`' \
+    '^  - \*\*Write-access collaborators:\*\*.*key' \
+    '^  - \*\*Secrets in a diff:\*\*.*#67'
 }
 
 # K1: refusals and failures are "no review", with no fallback to an unproven model.
@@ -250,7 +265,8 @@ test_adr_0005_refusals() {
 # K2 (refined 2026-12-03): ADR-0005 is linked from c4.md and from ADR-0004's Consequences.
 test_adr_0005_linked() {
   has test_adr_0005_linked docs/architecture/c4.md '\]\(\.\./\.\./architectural-decision-records/ADR-0005\.md\)'
-  has test_adr_0005_linked architectural-decision-records/ADR-0004.md '\]\(ADR-0005\.md\).*AI reviewer.*`ci-passed`'
+  has test_adr_0005_linked architectural-decision-records/ADR-0004.md \
+    '^- \*\*AI reviewer:\*\*.*\]\(ADR-0005\.md\).*separate workflow.*contracts.*unchanged'
 }
 
 # K3: c4.md records the Claude API as an external system used by CI, pending #59.
@@ -290,6 +306,7 @@ test_adr_0005_decision
 test_adr_0005_shadow_mode
 test_adr_0005_off_switch
 test_adr_0005_data_boundary
+test_adr_0005_key_protection
 test_adr_0005_refusals
 test_adr_0005_linked
 test_c4_records_claude_api
