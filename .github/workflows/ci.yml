@@ -1,21 +1,58 @@
 # CI for BookFlow (#17). Design and reasons: architectural-decision-records/ADR-0004.md
-# Walking skeleton (plan step 1): one service, to prove the tests pass on a clean runner.
+# Rules this file must keep are tested by .github/tests/ci-workflow.test.sh (run in the docs job).
 name: ci
 
+# All CI targets main: pull requests to main, and pushes to main after a merge. Nothing else.
+# pull_request (never pull_request_target): a fork's code never runs with secrets or a write token.
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
 
+# Read-only token for every job. No job may ask for more.
 permissions:
   contents: read
 
+# A new push to a pull request cancels its older run. Pushes to main are never cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # Which jobs this change needs. A push to main, or any change to .github/, runs everything.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.areas.outputs.services }}
+      frontend: ${{ steps.areas.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: areas
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            git diff --name-only "$BASE_SHA" HEAD | .github/scripts/changed-areas.sh | tee -a "$GITHUB_OUTPUT"
+          else
+            .github/scripts/changed-areas.sh --all < /dev/null | tee -a "$GITHUB_OUTPUT"
+          fi
+
+  # Each Spring Boot service: unit tests and Cucumber BDD tests, in parallel.
   services:
     name: services (${{ matrix.dir }})
+    needs: changes
+    if: needs.changes.outputs.services != '[]'
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        dir: [src/store/bff-inventory]
+        dir: ${{ fromJSON(needs.changes.outputs.services) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,7 +61,57 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      # Caches dependencies per job, and checks every Gradle wrapper jar against Gradle's published checksums.
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - name: Test
         working-directory: ${{ matrix.dir }}
         run: ./gradlew test execute-bdd-tests --no-daemon
+
+  # The Vue frontend builds with the same Node major as its Dockerfile.
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/store/frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: src/store/frontend/package-lock.json
+      - name: Build
+        run: npm ci && npm run build
+
+  # Docs tests and CI's own rules. Always runs (under a second).
+  # Full history: the docs tests check cited commits are reachable from main (#64).
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Operating model docs tests
+        run: bash docs/tests/operating-model.test.sh
+      - name: CI workflow tests
+        run: bash .github/tests/ci-workflow.test.sh
+
+  # The one check to require (#68). Passes only if every job that ran passed; skipped jobs are fine.
+  # Every other job must be listed in needs. #67: add each analysis job here.
+  ci-passed:
+    needs: [changes, services, frontend, docs]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Summarise job results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: .github/scripts/ci-summary.sh

@@ -60,7 +60,8 @@ test_permissions_read_only() {
 # SEC2: fork code never runs with secrets or a write token.
 test_no_pull_request_target() {
   local t=test_no_pull_request_target; need_wf $t || return
-  if grep -q 'pull_request_target' "$WF"; then fail "$t" "uses pull_request_target"; else pass "$t"; fi
+  # Comment lines are ignored, so the workflow can explain why it doesn't use it.
+  if grep -vE '^\s*#' "$WF" | grep -q 'pull_request_target'; then fail "$t" "uses pull_request_target"; else pass "$t"; fi
 }
 
 # SEC3: every action pinned to a full commit SHA, with its version as a comment.
