@@ -159,6 +159,33 @@ test_ci_duration_recorded() {
   else pass "$t"; fi
 }
 
+# ── Security policy and triage (#70) ──────────────────────────────────────────
+# SEC1: what a researcher needs, and the response times the Product Owner set (2026-12-03).
+test_security_policy() {
+  has test_security_policy docs/SECURITY.md \
+    'Supported versions' '`main`' \
+    'https://github\.com/martinmclarnon/bookflow/security/advisories/new' \
+    'never (in )?a public issue' \
+    '5 working days' '15 working days' \
+    'pull request' 'publish'
+}
+
+# F1, F2: where findings live, who triages, how fast, how to dismiss, and from when.
+test_security_triage_rules() {
+  local f=docs/change-safety/analysis-rules.md
+  has test_security_triage_rules $f \
+    '^## Security findings' 'Security tab' 'maintainer' 'DevSecOps' \
+    '\| *Critical *\| *14 days' '\| *High *\| *30 days' '\| *Medium *\| *90 days' '\| *Low *\|.*next dependency refresh' \
+    'reason' '#67' 'after #70 merge' '#74' \
+    'Partly tailored' 'tool table.*#67'
+}
+
+# F3: knowledge lives only in this repository, never in the wiki; SECURITY.md is on the map.
+test_readme_knowledge_only_in_repo() {
+  has test_readme_knowledge_only_in_repo docs/README.md \
+    'only in this repository' 'never in the GitHub Wiki' 'Wiki is disabled' 'skip(s)? pull requests' '\(SECURITY\.md\)'
+}
+
 test_links_resolve() {
   # Every relative markdown link in docs/ must point at a file or folder that exists.
   local f link target broken=""
@@ -188,6 +215,9 @@ test_non_citations_have_reasons
 test_57_done_exception_recorded
 test_adr_0004
 test_ci_duration_recorded
+test_security_policy
+test_security_triage_rules
+test_readme_knowledge_only_in_repo
 echo
 if [ "$fails" -eq 0 ]; then echo "PASS: all tests"; else echo "FAIL: $fails test(s)"; fi
 exit $((fails > 0))
