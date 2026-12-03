@@ -23,12 +23,12 @@
 | DoR item | Result | Note |
 |---|---|---|
 | Knowledge Persistence consulted | ✅ | Skill templates, ADR-0001, ADR-0002, PEDAGOGICAL_SMELLS, EVENT_MAP, C4 puml, README |
-| Runtime Truth consulted | ⚠️ exception | Docs-only change; no runtime behaviour affected, so no SLI applies. Agreed 2026-12-03 |
+| Runtime Truth consulted | ⚠️ exception | Docs-only change; no runtime behaviour affected, so no SLI applies. Proposed here; approved when this PR is approved |
 | Context of change confirmed | ✅ | See brief |
 | Market rationale | ✅ | Epic #45 |
 | Problem and persona | ✅ | Team member needing written, shared rules |
 | Acceptance criteria provable by test | ✅ | AC1–AC5 below, each with a check in `docs/tests/operating-model.test.sh` |
-| Observability criteria | ⚠️ exception | Docs only; nothing emits telemetry. Recorded in the telemetry standard's exception register |
+| Observability criteria | ⚠️ exception | Docs only; nothing emits telemetry. Recorded in the telemetry standard's exception register; approved when this PR is approved |
 | Recovery criteria | ✅ | Revert the merge commit |
 | Knowledge criteria | ✅ | ADR-0003, this plan |
 | Platform impact | ✅ | None |
@@ -82,11 +82,17 @@ Tests are written first, as shell checks against the documents, and fail on `mai
 
 | AC | Test | Result | Evidence |
 |---|---|---|---|
-| AC1 | `test_structure`, `test_readme_maps_existing_docs` | _pending_ | |
-| AC2 | `test_dor` | _pending_ | |
-| AC3 | `test_dod`, `test_review_checklist` | _pending_ | |
-| AC4 | `test_recovery_plan` | _pending_ | |
-| AC5 | `test_adr_0003`, `test_plan_present` | _pending_ | |
+| AC1 | `test_structure`, `test_readme_maps_existing_docs` | ✅ pass | Red on scaffold (missing structure), green after step 2.1 |
+| AC2 | `test_dor` | ✅ pass | Red before tailoring; mutation check (removing "RTO") turns it red |
+| AC3 | `test_dod`, `test_review_checklist` | ✅ pass | Red before tailoring |
+| AC4 | `test_recovery_plan` | ✅ pass | Red before tailoring |
+| AC5 | `test_adr_0003`, `test_plan_present` | ✅ pass | ADR-0003 added; plan committed first in `ff2a551` |
+
+Additional gate: `test_links_resolve` passes; a deliberately broken link turns it red.
+
+Run: `bash docs/tests/operating-model.test.sh` → `PASS: all tests` (2026-12-03, local; no CI until #17).
+
+**Limits of these tests.** They prove each document *states* the required rules (by checking for required terms and working links). They don't prove the rules are followed; that is the job of refinement, review and, later, CI checks (#62 and the plan-presence check named in ADR-0003).
 
 ## Knowledge updates (System 5)
 
