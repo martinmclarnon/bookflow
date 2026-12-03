@@ -156,7 +156,7 @@ No data requirement: documentation and docs tests only. Nothing calls the Claude
   - `docs/README.md` → #70 → no longer touched: K2 was refined to link from `c4.md` and ADR-0004.
   - `c4.md` → #59 → **semantic**: #59 will redraw the diagrams; this story adds a note only, and #59 must include the Claude API. **Comment posted on #59** (Product Owner approved, 2026-12-03).
   - ADR-0004's "every job is in `ci-passed`'s `needs`" contract → #79 → **semantic**: ADR-0005 records the reviewer as the one exception; #79's `ci-workflow.test.sh` change must allow exactly that job.
-- **Re-checked before PR:** _to do_.
+- **Re-checked before PR:** 2026-12-03. Unchanged: #70's branch still has no PR and appends to the same register row and test list, so this PR is rebased after #70 merges and before it is marked ready. ADR-0004 is also named by #68 and #73 (future stories): the one-line *Consequences* addition records the reviewer's exception to the `ci-passed` contract, which #68 (making `ci-passed` required) must keep.
 
 ## Product Owner decisions at the plan gate (2026-12-03)
 1. **Sequencing with #70:** work proceeds now on this branch. Before the PR is marked ready, it is rebased onto `main` after #70 merges, and the append conflicts in the exception register and the docs test file are resolved by keeping both entries.
