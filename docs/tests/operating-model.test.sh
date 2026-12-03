@@ -165,7 +165,7 @@ test_security_policy() {
   has test_security_policy docs/SECURITY.md \
     'Supported versions' '`main`' \
     'https://github\.com/martinmclarnon/bookflow/security/advisories/new' \
-    'never (in )?a public issue' \
+    'never[^.]{0,30}public issue' \
     '5 working days' '15 working days' \
     'pull request' 'publish'
 }
