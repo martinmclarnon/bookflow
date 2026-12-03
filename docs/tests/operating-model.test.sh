@@ -170,7 +170,8 @@ test_security_policy() {
     '^Report it privately' '^\*\*https://github\.com/martinmclarnon/bookflow/security/advisories/new\*\*$' \
     'never[^.]{0,30}public issue' \
     'acknowledge.*\*\*5 working days\*\*' 'assess.*\*\*15 working days\*\*' \
-    'fix it through a normal pull request' 'publish the security advisory'
+    'fix it through a normal pull request' 'publish the security advisory' \
+    'tell you the planned fix date.*deadline by severity'
 }
 
 # F1, F2: where findings live, who triages, how fast, how to dismiss, and from when.
@@ -179,6 +180,7 @@ test_security_triage_rules() {
     '^## Security findings' '^\*\*Where they live:\*\*.*Security tab' '^\*\*Who triages:\*\* the maintainer, in the DevSecOps role' \
     '\| *Critical *\| *14 days' '\| *High *\| *30 days' '\| *Medium \(GitHub: moderate\) *\| *90 days' '\| *Low *\|.*next dependency refresh' \
     '^\*\*Dismissing a finding:\*\*.*reason for that alert type.*comment.*links the story or decision' \
+    '^\*\*Outside reports:\*\*.*accepted.*same deadlines.*counted from the day the report is accepted' \
     '^\*\*From when:\*\*.*alerts opened after #70 merges.*were open before that.*are triaged by \[#74\]' \
     '^\*\*Status: Partly tailored\.\*\*.*tool table below is still the generic template.*#67'
 }

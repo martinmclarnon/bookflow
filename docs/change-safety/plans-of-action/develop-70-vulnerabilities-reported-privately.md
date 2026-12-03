@@ -200,8 +200,24 @@ No data requirement: documents and repository settings only.
 | F1, F2 | `test_security_triage_rules` | | |
 | F3 | `test_readme_knowledge_only_in_repo` | | |
 | Local | platform up through Tilt; storefront loads books | | |
-| Review | second-model review of the diff | | |
+| Review | second-model review of the diff | done | Reviewer on Sonnet (this work: Opus), 2026-12-03. Findings and outcomes in *Second-model review* below. |
 | Done | `ci-gate.sh`: every check on the PR passed | | |
+
+## Second-model review
+
+A reviewer on a different model (Sonnet; the work was done on Opus) read the full diff against #70's ACs and this plan, and ran both test suites. It confirmed the advisory URL, the wiki setting, every agreed value, the README numbering and the telemetry row. Its findings, each checked before acting:
+
+| # | Finding | Severity | Outcome |
+|---|---|---|---|
+| 1 | Dismissal reasons named were code scanning's ("false positive", "won't fix", "used in tests"); Dependabot's differ ("fix started", "inaccurate", "no bandwidth", "not used", "tolerable risk"), and GitHub makes the dismiss comment optional | Medium | **Fixed.** "GitHub's reason for that alert type", both lists given, and the comment required by this project, with dismissals lacking one reopened |
+| 2a | The deadline start ("when the alert opens") and its scope ("findings raised after #70 merges") weren't tied together | Medium | **Fixed.** "Alerts opened after #70 merges (from the date of its merge commit on `main`)" |
+| 2b | GitHub labels medium as "moderate" | Medium | **Fixed.** "Medium (GitHub: moderate)" |
+| 2c | No fix deadline for an accepted outside report | Medium | **Not changed: a policy decision for the Product Owner.** The doc now says plainly that the table covers tool alerts and sets no fix deadline for outside reports. Raised with the PO. |
+| 3 | Test patterns too loose (`'reason'`, `'#67'`, `` '`main`' `` matched anywhere) | Medium | **Fixed.** Patterns anchored to the line that states each rule. Seven mutations (widened supported versions, "privately" removed, acknowledgement time, critical deadline, dismissal comment, earlier alerts moved off #74, wiki allowed) each turn a test red. The #74 one was missed at first and the pattern tightened again. |
+| 4 | "The project has no wiki" reads oddly to a researcher | Low | **Fixed.** Removed |
+| 5 | "Only the maintainer can see" is inaccurate; admins and security managers can too. No fix-date expectation for reporters | Low | **Fixed** (maintainers and security managers). The fix-date expectation goes with 2c. |
+| 6 | Plan step 8 not yet done | Low | Expected at review time; done below |
+| 7 | `test_links_resolve` checks files, not `#anchors` | Nit | **Not changed** (YAGNI). The one anchor, `analysis-rules.md#security-findings`, is correct today. |
 
 ## Knowledge updates (System 5)
 - **`docs/SECURITY.md`:** new.

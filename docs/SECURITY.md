@@ -29,9 +29,10 @@ A useful report includes:
 | We assess it, and tell you whether we accept it and why | within **15 working days** |
 
 If we accept it:
-1. We fix it through a normal pull request, with a test that proves the fix.
-2. Once the fix is on `main`, we publish the security advisory.
-3. We credit you in the advisory, if you'd like us to.
+1. We tell you the planned fix date. It follows our deadline by severity: critical within 14 days, high 30, medium 90, counted from the day we accept your report. For a low-severity report, we agree the date with you.
+2. We fix it through a normal pull request, with a test that proves the fix.
+3. Once the fix is on `main`, we publish the security advisory.
+4. We credit you in the advisory, if you'd like us to.
 
 If we decline it, we explain why.
 

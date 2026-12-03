@@ -34,7 +34,7 @@ BookFlow policy since [#70](https://github.com/martinmclarnon/bookflow/issues/70
 | Medium (GitHub: moderate) | 90 days |
 | Low | at the next dependency refresh ([#20](https://github.com/martinmclarnon/bookflow/issues/20)) |
 
-Outside reports follow [SECURITY.md](../SECURITY.md): acknowledged within 5 working days, assessed within 15. The table above covers alerts from the project's own tools; it doesn't set a fix deadline for an outside report.
+**Outside reports:** they follow [SECURITY.md](../SECURITY.md): acknowledged within 5 working days, assessed within 15. Once accepted, an outside report gets the same deadlines as the table above, by its severity, counted from the day the report is accepted. The reporter is told the planned fix date (Product Owner decision, 2026-12-03).
 
 **Dismissing a finding:** choose GitHub's reason for that alert type, and add a comment that says why and links the story or decision. Dependabot's reasons are "fix started", "inaccurate", "no bandwidth", "not used" and "tolerable risk". Code scanning's are "false positive", "won't fix" and "used in tests". GitHub makes the comment optional; this project doesn't ([#67](https://github.com/martinmclarnon/bookflow/issues/67) SEC3). A dismissal without a comment is reopened.
 
