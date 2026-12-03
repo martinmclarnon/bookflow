@@ -66,6 +66,8 @@ For each step: red (the failing test) → green (the simplest secure code) → r
    - Red: `test_gradlew_executable` fails (all four are `100644`).
    - Green: `git update-index --chmod=+x` on the four `gradlew` files. File mode only; contents unchanged.
    - Push a minimal workflow (checkout, setup-java 17, one service) and confirm one service goes green on GitHub. Everything after this builds on proven ground.
+   - **Changed during step 1:** the draft PR (#69) was opened here, not at step 12. The workflow triggers only on pull requests to `main`, so it can't run without one. It stays a draft, so nobody reviews it before every check passes; the gate is unchanged. The clash check was re-run first: no other branches or PRs.
+   - **Result:** run [47119587697](https://github.com/martinmclarnon/bookflow/actions/runs/47119587697) passed. bff-inventory: 1 scenario, 4 steps passed; `BUILD SUCCESSFUL in 1m 14s` with a cold cache, job 1 min 27 s. `setup-gradle` validated all four wrapper jars against Gradle's published checksums.
 2. **SEC1–SEC4:** write the four security workflow tests (red: no workflow yet). Then write `.github/workflows/ci.yml` with:
    - `permissions: contents: read` at the top, and no job-level `permissions`
    - `on: pull_request` (branches `[main]`) and `push` (branches `[main]`) only
