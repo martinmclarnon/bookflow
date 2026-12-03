@@ -1,0 +1,6 @@
+# Commit hashes that documents mention on purpose but don't cite as evidence.
+# test_cited_commits_on_main skips these; every other hash in docs/ and ADRs must be on main.
+# One per line: <hash>  <file>  <reason>. The entry applies to that file only, so it can't hide the
+# same hash cited as evidence elsewhere. File and reason are required (test_non_citations_have_reasons).
+# Add a line only when a document has to name a hash that isn't on main, for example to describe a defect.
+ff2a551  docs/change-safety/plans-of-action/develop-64-plans-cite-evidence-that-survives-merging.md  The #57 plan's original reference, lost when PR #63 was rebase-merged; named in the #64 plan to describe the defect it fixes
