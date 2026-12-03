@@ -12,9 +12,9 @@ Report it privately, through GitHub:
 
 **https://github.com/martinmclarnon/bookflow/security/advisories/new**
 
-Only the maintainer can see a private report.
+Only the project's maintainers and security managers can see a private report.
 
-Please **never use a public issue**, discussion or pull request to report a vulnerability. That tells everyone about the flaw before it can be fixed. The project has no wiki.
+Please **never use a public issue**, discussion or pull request to report a vulnerability. That tells everyone about the flaw before it can be fixed.
 
 A useful report includes:
 - the file, endpoint or event affected

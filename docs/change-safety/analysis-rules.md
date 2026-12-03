@@ -25,19 +25,19 @@ BookFlow policy since [#70](https://github.com/martinmclarnon/bookflow/issues/70
 
 **Who triages:** the maintainer, in the DevSecOps role.
 
-**How fast:** each finding is fixed, or dismissed with a reason, within its deadline. The clock starts when the alert opens.
+**How fast:** each alert in the Security tab is fixed, or dismissed with a reason, within its deadline. The clock starts on the day the alert opens.
 
 | Severity | Fixed or dismissed within |
 |---|---|
 | Critical | 14 days |
 | High | 30 days |
-| Medium | 90 days |
+| Medium (GitHub: moderate) | 90 days |
 | Low | at the next dependency refresh ([#20](https://github.com/martinmclarnon/bookflow/issues/20)) |
 
-Outside reports follow [SECURITY.md](../SECURITY.md): acknowledged within 5 working days, assessed within 15.
+Outside reports follow [SECURITY.md](../SECURITY.md): acknowledged within 5 working days, assessed within 15. The table above covers alerts from the project's own tools; it doesn't set a fix deadline for an outside report.
 
-**Dismissing a finding:** choose GitHub's reason ("false positive", "won't fix" or "used in tests"), and add a comment that says why and links the story or decision. A dismissal without both isn't allowed ([#67](https://github.com/martinmclarnon/bookflow/issues/67) SEC3).
+**Dismissing a finding:** choose GitHub's reason for that alert type, and add a comment that says why and links the story or decision. Dependabot's reasons are "fix started", "inaccurate", "no bandwidth", "not used" and "tolerable risk". Code scanning's are "false positive", "won't fix" and "used in tests". GitHub makes the comment optional; this project doesn't ([#67](https://github.com/martinmclarnon/bookflow/issues/67) SEC3). A dismissal without a comment is reopened.
 
 **Fixing a finding:** through a normal pull request, with a test where the fix changes behaviour.
 
-**From when:** these deadlines apply to findings raised **after #70 merges**. The 136 Dependabot alerts that existed before (baseline 2026-12-03) are triaged by [#74](https://github.com/martinmclarnon/bookflow/issues/74), which has its own deadline.
+**From when:** these deadlines apply to alerts opened after #70 merges (from the date of its merge commit on `main`). The 136 Dependabot alerts that were open before that (baseline 2026-12-03) are triaged by [#74](https://github.com/martinmclarnon/bookflow/issues/74), which has its own deadline.
