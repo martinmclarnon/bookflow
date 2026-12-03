@@ -55,7 +55,7 @@ Two kinds of test:
 | F2 | each service runs `./gradlew test execute-bdd-tests` in a matrix; frontend runs `npm ci && npm run build` | Functional | `test_service_matrix_and_frontend`, `test_gradlew_executable` (mode `100755` in `git ls-files -s`); run evidence | Workflow test + run |
 | F3 | docs job runs the docs tests with `fetch-depth: 0` (#64) | Functional | `test_docs_job_full_history`; run evidence | Workflow test + run |
 | F4 | marketing-only change skips store jobs; `ci-passed` always reports | Functional | `test_changed_areas_marketing_only` and siblings (filter script unit tests); `test_ci_passed_always_runs` | Unit + workflow test |
-| F5 | any failed job fails `ci-passed`, which names it | Functional | `test_ci_passed_fails_on_failure` (summary script unit test); run evidence: a deliberately failing BDD step (step 7) | Unit test + run |
+| F5 | any failed job fails `ci-passed`, which names it | Functional | `test_ci_summary_*` (summary script unit tests); run evidence: a deliberately failing BDD step (step 7) | Unit test + run |
 | F6 | run durations recorded as the first `dx:ci-duration` values | Functional | `test_ci_duration_recorded` in `docs/tests/operating-model.test.sh` (the SLO row has values and a `gh run list` source) | Docs test |
 
 ## Plan of action (TDD)
@@ -92,12 +92,18 @@ For each step: red (the failing test) → green (the simplest secure code) → r
    - `docs`: `fetch-depth: 0`; runs `bash docs/tests/operating-model.test.sh` and `bash .github/tests/ci-workflow.test.sh`. It always runs.
    - `ci-passed`: `needs: [changes, services, frontend, docs]`, `if: always()`. It passes `${{ toJSON(needs) }}` to `.github/scripts/ci-summary.sh`, which fails if any result is `failure` or `cancelled` and prints each failing job by name. `skipped` counts as success. Unit-tested first with fixture JSON.
 7. **Mutation proof (F5, Cucumber):** push a temporary commit that breaks one BDD step in bff-inventory. The run must show `services (src/store/bff-inventory)` failed and `ci-passed` failed, naming it. Then drop the commit with `git push --force-with-lease` on this branch only. The run URL is kept as evidence; the commit never reaches `main`. Repeat for PERF1: two quick pushes, the first run cancelled.
+   - **Result (F5):** run [47121089889](https://github.com/martinmclarnon/bookflow/actions/runs/47121089889) failed as intended: `expected: <418> but was: <200>`, 1 scenario failed, `BUILD FAILED`. `ci-passed` printed `failed: docs` and `failed: services` (the docs failure was `test_ci_duration_recorded`, still red then). The commit was then dropped from the branch with `--force-with-lease`.
+   - **Changed: what `ci-passed` names.** GitHub reports one result per matrix job, so `ci-passed` names the job (`services`), not the leg. The leg is named by its own check on the PR, `services (src/store/bff-inventory)`. The summary script says so.
+   - **Changed: PERF1 needed a second attempt.** The first two pushes were seconds apart, and GitHub started a run only for the later one, so there was nothing to cancel. The second attempt waited until the first run was in progress before pushing again. Run [47121696362](https://github.com/martinmclarnon/bookflow/actions/runs/47121696362) was **cancelled** when run [47121756259](https://github.com/martinmclarnon/bookflow/actions/runs/47121756259) started.
 8. **F6 (Runtime Truth):** after the green run, take durations from `gh run list --workflow ci.yml --json databaseId,createdAt,updatedAt,conclusion`. Record them in `docs/runtime-truth/slos.md` as the first `dx:ci-duration` values: whole run plus slowest job, compared against the target (p50 under 10 min). Test first: `test_ci_duration_recorded`.
+   - **Result:** p50 **2 min 1 s** over the three runs in which every job ran (1 min 58 s, 2 min 1 s, 3 min 7 s), against a target of under 10 minutes. The 3 min 7 s run includes queueing behind the cancelled run; its Gradle build took 1 min 16 s.
 9. **Instrumentation (System 4):** documented exception (agreed in the DoR). CI isn't product runtime, and there's no GitHub-to-Grafana path; the source is GitHub's run history. Add the #17 row to the exception register in `docs/runtime-truth/telemetry-standard.md`.
 10. **Deployment safety (System 3):** nothing is deployed. Rollback is reverting the merge commit. The workflow has no write token, so it can't change the repo, releases or packages.
 11. **Knowledge:**
     - `architectural-decision-records/ADR-0004.md`: CI design (triggers to `main` only, `ci-passed` summary with path filters, matrix, SHA pinning, no third-party filter action)
     - README "Testing" section: how CI runs and how to run the same commands locally
+11a. **Found during the work: Gradle's default cache is proprietary.** `setup-gradle` v6 caches with "Enhanced Caching" by default: a closed-source component under Gradle's separate terms of use. Using it would accept those terms for this repo without anyone deciding to. Switched to `cache-provider: basic` (MIT, built on `actions/cache`), test first (`test_dependency_caching` now requires it).
+    - Pull request builds only **read** the Gradle cache; only pushes to `main` write it. That is setup-gradle's default, kept because it stops a PR poisoning the cache other builds trust. So **the Gradle cache hit (PERF2) can only be shown after merge**: the first push to `main` writes it, and the next PR reads it. npm's cache hit is already shown (run [47121089889](https://github.com/martinmclarnon/bookflow/actions/runs/47121089889): `Cache hit for: node-cache-Linux-x64-npm-…`).
 12. **Refactor and re-check:** shellcheck the new scripts locally (CI enforcement is #67). Run both test suites. Re-run the clash check, rebase onto `origin/main`, then open the draft PR.
 
 ## Clash check
@@ -118,10 +124,10 @@ For each step: red (the failing test) → green (the simplest secure code) → r
   - **Dependent stories:**
     - #20, #62, #39 depend on CI existing: unblocked by this.
     - #39 also removes tests from the Dockerfiles, which resolves the Gradle version drift above.
-- **Re-checked before PR:** _to do at step 12_
+- **Re-checked before PR:** 2026-12-03, before opening draft PR #69 at step 1: no other branches or PRs. Again before marking it ready: `main` still at 13e1ef1 (no rebase needed); no other branches; the only open PR is #69.
 
 ## Change Safety gates (System 2)
-- [ ] **Analysis:** shellcheck on the two new scripts, run locally. CI analysis is #67. Risk areas: the summary script's handling of `skipped` versus `cancelled`, and the base ref used by the diff for `push` events.
+- [ ] **Analysis:** shellcheck and actionlint were **not run**. Neither is installed locally, and Docker (to run their images) wasn't running. CI analysis is #67, which adds both; until then the reviewer should read the two scripts with that in mind. Risk areas: the summary script's handling of `skipped` versus `cancelled`, and the base ref used by the diff for `push` events.
 - [ ] **PR slicing:** one PR. The workflow, its tests and its scripts are one unit; the mode fix is needed for the first green run.
 - [ ] **Review focus:**
   - Security: no `pull_request_target`, no write token, SHA pins, nothing from the PR is interpolated into `run:` (titles and branch names go through `env:`)
@@ -133,7 +139,7 @@ For each step: red (the failing test) → green (the simplest secure code) → r
 ### TDD
 - **Decision:** workflow tests and script unit tests are written before the workflow and scripts. Behaviour that only GitHub can show (cancellation, caching, a failing job named) is proven by real runs, including a deliberate failure.
 - **Why:** a pipeline that has never been seen to fail hasn't proven it can catch a failure.
-- **Example:** `test_gradlew_executable` red on main@13e1ef1 (`src/store/bff-inventory/gradlew is 100644`); run evidence for F5 shows `ci-passed` failing with `failed: services (src/store/bff-inventory)`.
+- **Example:** `test_gradlew_executable` red on main@13e1ef1 (`src/store/bff-inventory/gradlew is 100644`); run evidence for F5 shows `ci-passed` failing with `failed: services`, and the check `services (src/store/bff-inventory)` failed with `expected: <418> but was: <200>`.
 
 ### SRP (Single Responsibility)
 - **Decision:** each job does one thing: `changes` decides what to run; `services`, `frontend` and `docs` each test one area; `ci-passed` only reports. The filter logic and the summary logic live in two scripts, not inline YAML.
@@ -195,7 +201,7 @@ For each step: red (the failing test) → green (the simplest secure code) → r
   - Cancel superseded runs.
   - The docs job always runs (0.7 s), so it isn't worth filtering.
 - **Why:** slow CI delays every story's Done.
-- **Example:** baseline local frontend 40 s. First CI values are recorded in `slos.md`; the second run must log `Restored Gradle User Home from cache` and `Cache restored from key: ...npm...`.
+- **Example:** baseline local frontend 40 s. First CI values are recorded in `slos.md`; first CI p50 2 min 1 s (target under 10 min). npm cache hit logged on the second run; Gradle cache hit expected on the first PR after `main` writes the cache.
 
 ### NFRs (non-functional requirements)
 - **Availability:** depends on GitHub Actions. If Actions is down, PRs wait. Accepted: no self-hosted runner.
@@ -242,14 +248,16 @@ No data requirement. The services' BDD tests use in-memory fixtures and the Cucu
 
 | AC | Test | Result | Evidence |
 |---|---|---|---|
-| SEC1–SEC4 | `ci-workflow.test.sh` security tests | | |
-| PERF1 | `test_concurrency_cancels_superseded` + cancelled run | | |
-| PERF2 | `test_dependency_caching` + cache-hit run | | |
-| F1–F3 | workflow tests + green run | | |
-| F4 | `changed-areas.sh` unit tests | | |
-| F5 | `ci-summary.sh` unit tests + deliberate-failure run | | |
-| F6 | `test_ci_duration_recorded` | | |
-| Done | `ci-gate.sh`: every check on the PR passed | | |
+| SEC1–SEC4 | `ci-workflow.test.sh` security tests | pass | Each test mutation-checked against an insecure workflow (write token, job permissions, `pull_request_target`, tag pin, pin without version, secret, PR title in `run:`): all caught. No secrets: none referenced. |
+| PERF1 | `test_concurrency_cancels_superseded` + cancelled run | pass | Run [47121696362](https://github.com/martinmclarnon/bookflow/actions/runs/47121696362) cancelled by [47121756259](https://github.com/martinmclarnon/bookflow/actions/runs/47121756259) |
+| PERF2 | `test_dependency_caching` + cache-hit run | pass (npm); Gradle after merge | npm hit in [47121089889](https://github.com/martinmclarnon/bookflow/actions/runs/47121089889). Gradle: PR builds only read the cache, so the hit shows on the first PR after `main` writes it. **To confirm after merge.** |
+| F1–F3 | workflow tests + green run | pass | [47120605751](https://github.com/martinmclarnon/bookflow/actions/runs/47120605751): `changes`, four `services` legs, `frontend`, `docs`, `ci-passed` all passed |
+| F4 | `changed-areas.sh` unit tests | pass | 9 cases, including marketing-only and a look-alike path. A real marketing-only PR is **to confirm after merge** (this PR changes `.github/`, which runs everything by design). |
+| F5 | `ci-summary.sh` unit tests + deliberate-failure run | pass | 7 cases; run [47121089889](https://github.com/martinmclarnon/bookflow/actions/runs/47121089889) |
+| F6 | `test_ci_duration_recorded` | pass | `docs/runtime-truth/slos.md`: p50 2 min 1 s |
+| Done | `ci-gate.sh`: every check on the PR passed | pending | The final run on PR #69 |
+
+Not written test-first: `test_adr_0004` was added after ADR-0004 existed, so it was never red. It guards the ADR's contracts from here on.
 
 ## Knowledge updates (System 5)
 - **ADR-0004:** CI design. The `ci-passed` name is a contract with #68. Every analysis job from #67 joins `needs`.
