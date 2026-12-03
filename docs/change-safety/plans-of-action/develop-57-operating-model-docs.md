@@ -146,12 +146,14 @@ No data requirement: the change is documentation and a test that reads files in 
 | AC2 | `test_dor` | ✅ pass | Red before tailoring; mutation check (removing "RTO") turns it red |
 | AC3 | `test_dod`, `test_review_checklist` | ✅ pass | Red before tailoring |
 | AC4 | `test_recovery_plan` | ✅ pass | Red before tailoring |
-| AC5 | `test_adr_0003`, `test_plan_present` | ✅ pass | ADR-0003 added; plan committed first in `ff2a551` |
+| AC5 | `test_adr_0003`, `test_plan_present` | ✅ pass | ADR-0003 added; plan committed first (PR #63; on `main` as `01fa229`). Reference corrected by #64: the original hash was lost when PR #63 was rebase-merged |
 | AC6 | `test_plan_format_documented`, `test_plan_present` | ✅ pass | Red before the README and this plan were updated (2 failures), green after |
 
 Additional gate: `test_links_resolve` passes; a deliberately broken link turns it red.
 
 Run: `bash docs/tests/operating-model.test.sh` → `PASS: all tests` (2026-12-03, local; no CI until #17).
+
+**Board status: Done as a documented exception.** The rule is that a story moves to Done only when every CI check on its pull request has passed. PR #63 had no CI checks, because CI doesn't exist yet (#17). #57 was moved to Done as a documented exception on 2026-12-03, agreed by the Product Owner: the change is documentation and a docs test only, the tests pass on `main`, and PR #63 was approved and merged. Recorded on the issue ([comment](https://github.com/martinmclarnon/bookflow/issues/57#issuecomment-7379724910)) and here by #64. Once #17 lands, the docs tests run in CI on every PR and this exception isn't needed again.
 
 **Limits of these tests.** They prove each document *states* the required rules (by checking for required terms and working links). They don't prove the rules are followed; that is the job of refinement, review and, later, CI checks (#62 and the plan-presence check named in ADR-0003).
 
