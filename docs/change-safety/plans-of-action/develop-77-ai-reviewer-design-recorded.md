@@ -167,10 +167,12 @@ No data requirement: documentation and docs tests only. Nothing calls the Claude
 
 | AC | Test | Result | Evidence |
 |---|---|---|---|
-| K1 | `test_adr_0005_*` | _pending_ | _PR #_ |
-| K2 | `test_adr_0005_linked` | _pending_ | _PR #_ |
-| K3 | `test_c4_records_claude_api` | _pending_ | _PR #_ |
-| Exception | `test_77_exception_recorded` | _pending_ | _PR #_ |
+| K1 | `test_adr_0005_decision`, `_shadow_mode`, `_off_switch`, `_data_boundary`, `_refusals` | Pass | PR #82: red commit fails them, green commit passes; CI `docs` job green |
+| K2 | `test_adr_0005_linked` | Pass | PR #82, CI `docs` job |
+| K3 | `test_c4_records_claude_api` | Pass | PR #82, CI `docs` job |
+| Exception | `test_77_exception_recorded` | Pass | PR #82, CI `docs` job |
+
+**Still to do before Done:** rebase onto `main` after #70 merges, rerun CI, then mark PR #82 ready for review. `ci-workflow.test.sh` is unchanged and passes.
 
 ## Knowledge updates
 - **ADR:** ADR-0005 (new).
