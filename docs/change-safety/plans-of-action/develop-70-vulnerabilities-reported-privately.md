@@ -193,15 +193,15 @@ No data requirement: documents and repository settings only.
 
 | AC | Test | Result | Evidence |
 |---|---|---|---|
-| SEC1 | `test_security_policy` | | |
-| SEC2 | GraphQL `isSecurityPolicyEnabled` | | after merge |
-| SEC3 | private-vulnerability-reporting API | | |
-| SEC4 | vulnerability-alerts API | | |
-| F1, F2 | `test_security_triage_rules` | | |
-| F3 | `test_readme_knowledge_only_in_repo` | | |
+| SEC1 | `test_security_policy` | pass | Red first (file missing), then green. Mutation-checked: widened supported versions, "privately" removed, acknowledgement time changed. Passed in CI on PR #83 (run [47165720286](https://github.com/martinmclarnon/bookflow/actions/runs/47165720286)). |
+| SEC2 | GraphQL `isSecurityPolicyEnabled` | pass (after merge) | 2026-12-03, after PR #83 merged: `isSecurityPolicyEnabled: true`. **The AC's predicted URL was wrong:** `securityPolicyUrl` is GitHub's own page, `…/bookflow/security/policy`, not a URL ending `docs/SECURITY.md`. That page renders `docs/SECURITY.md`: it names the file and shows its text ("Only the `main` branch is supported", 5 and 15 working days, the advisory link). |
+| SEC3 | private-vulnerability-reporting API | pass | `{"enabled":true}`, 2026-12-03 (enabled under the documented exception, re-checked before the PR) |
+| SEC4 | vulnerability-alerts API | pass | HTTP 204, 2026-12-03 (same) |
+| F1, F2 | `test_security_triage_rules` | pass | Red first, then green. Mutation-checked: critical deadline, dismissal comment, earlier alerts moved off #74. Passed in CI on PR #83. |
+| F3 | `test_readme_knowledge_only_in_repo` | pass | Red first, then green. Mutation-checked: "or in the GitHub Wiki". Passed in CI on PR #83. |
 | Local | platform up through Tilt; storefront loads books | pass | See *Local verification* below. |
 | Review | second-model review of the diff | done | Reviewer on Sonnet (this work: Opus), 2026-12-03. Findings and outcomes in *Second-model review* below. |
-| Done | `ci-gate.sh`: every check on the PR passed | | |
+| Done | `ci-gate.sh`: every check on the PR passed | pass | Run [47165579430](https://github.com/martinmclarnon/bookflow/actions/runs/47165579430) passed. PR #83 was marked ready and #70 moved to Done, 2026-12-03. Marking it ready started run [47165720286](https://github.com/martinmclarnon/bookflow/actions/runs/47165720286), which also passed; while it was pending GitHub blocked the merge (#68's rule working). Rebase-merged by the maintainer. First run on `main` after the merge: [47167754682](https://github.com/martinmclarnon/bookflow/actions/runs/47167754682), every job passed. |
 
 ## Local verification
 
