@@ -23,6 +23,7 @@ Everything here is versioned markdown that lives alongside the code and is chang
 | [platforms/](platforms/) | All | DevOps + Architect |
 | [postmortems/](postmortems/) | 4 → 5 → 1, 2 | DevOps |
 | [tests/](tests/) | 2 | Tech Lead: tests that prove these documents state the rules |
+| [SECURITY.md](SECURITY.md) | 2, 4 | DevSecOps: how to report a vulnerability privately. GitHub shows it in the Security tab. |
 
 ## Knowledge that lives outside `docs/`
 
@@ -46,4 +47,5 @@ BookFlow had these before `docs/` existed. They stay where they are, and they ar
 4. Changes go through a pull request; the folder's owner approves.
 5. Files named `_template.md` are templates: copy them, don't fill them in.
 6. A file marked **Status: not yet tailored** is the generic template content. It is not BookFlow policy until it is tailored by a pull request.
-7. Review cadence: market brief monthly · platform records quarterly · DoR and DoD at any retro where they caused friction · roles yearly or when the team changes.
+7. **Knowledge lives only in this repository**: in `docs/` and the locations listed above, never in the GitHub Wiki. The Wiki is disabled (since 2026-12-03) because wiki edits skip pull requests, review and the docs tests, so a page there could drift from the code with nothing to catch it ([#70](https://github.com/martinmclarnon/bookflow/issues/70)).
+8. Review cadence: market brief monthly · platform records quarterly · DoR and DoD at any retro where they caused friction · roles yearly or when the team changes.
