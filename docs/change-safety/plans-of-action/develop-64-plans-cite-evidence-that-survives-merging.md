@@ -33,7 +33,8 @@ All functional: no security, scalability or performance criteria apply to a docu
    - Find candidate hashes in `docs/**/*.md` and `architectural-decision-records/*.md`: whole words of 7–40 lowercase hex characters, with at least one digit and one letter.
    - Resolve the base ref: `origin/main` if present, else `main`.
    - If the repo is shallow (`git rev-parse --is-shallow-repository` prints `true`), **fail with "needs full history (fetch-depth: 0)"**, not with "stale reference".
-   - Skip hashes listed in `docs/tests/known-non-citations.txt`: hashes that documents mention but don't cite as evidence, one per line, each with a reason (`<hash>  <reason>`). Start it with `ff2a551  the stale hash fixed by #64, named in its plan`.
+   - Skip hashes listed in `docs/tests/known-non-citations.txt`: hashes that a document mentions but doesn't cite as evidence. One per line, `<hash>  <file>  <reason>`. Start it with `ff2a551`, scoped to this plan.
+   - **Changed during green:** the allowlist was first designed as global (`<hash>  <reason>`). The tests showed that listing `ff2a551` also silenced the real stale citation in the #57 plan before it was fixed. `test_cited_commits_on_main` passed while the defect was still there. Each entry is now scoped to one file, so it can't hide the same hash cited elsewhere; `test_non_citations_have_reasons` also requires the file to exist.
    - For each other hash, run `git merge-base --is-ancestor <hash> <base>`. Report each that isn't reachable, with file and line.
    - `test_non_citations_have_reasons`: every allowlist line has a hash and a non-empty reason.
 3. **AC2 (the rule):** extend `test_plan_format_documented` to require the citation rule (red). Then add a **"Citing evidence"** section to `docs/change-safety/plans-of-action/README.md`, and make the *Order of commits* step 3 cite the PR (green).
@@ -90,7 +91,7 @@ All functional: no security, scalability or performance criteria apply to a docu
 ### Performant
 - **Decision:** the suite stays under one second.
 - **Why:** it will run on every PR once CI exists (#17), and `dx:ci-duration` is a measure.
-- **Example:** before 0.41 s (measured for #57); after is measured and recorded in the evidence below.
+- **Example:** 0.41 s before (measured for #57); 0.69 s after (`/usr/bin/time -p`, 2026-12-03). Still under one second.
 
 ### NFRs (non-functional requirements)
 - **Decision:**
@@ -106,7 +107,7 @@ All functional: no security, scalability or performance criteria apply to a docu
 - **Stale reference fixed.** Example: #57 plan AC5 row reads "plan committed first (PR #63; on `main` as `01fa229`)".
 - **Citation rule.** Example: a "Citing evidence" section in `plans-of-action/README.md`.
 - **Reachability check.** Example: `test_cited_commits_on_main` in `docs/tests/operating-model.test.sh`.
-- **Allowlist of mentioned-not-cited hashes.** Example: `docs/tests/known-non-citations.txt` containing `ff2a551  the stale hash fixed by #64, named in its plan`.
+- **Allowlist of mentioned-not-cited hashes, scoped per file.** Example: `docs/tests/known-non-citations.txt` lists `ff2a551` for this plan only.
 - **#57 Done exception recorded in the repo.** Example: a row in the #57 plan's Definition of Done evidence.
 - **Exception register.** Example: a row for #64, and the #57 row marked approved.
 
@@ -135,7 +136,7 @@ No data requirement. The test reads the repository's own files and git history. 
   - **`docs/runtime-truth/telemetry-standard.md` → #46, #49, #15** (other sections) **and #58–#61** (likely exception rows). Different sections now. The exception register table is a hotspot that every docs-only story appends to. **Action:** note only. Keep this PR's edit to one appended row and the one #57 row.
   - **The citation rule → #58.** Semantic: the six new ADRs are scanned by the check. **Action:** none needed. The failure message states the rule and the fix.
   - **Full git history → #17 (CI, epic E3).** Semantic, and a real future clash: #17's criteria don't mention running the docs tests or checkout depth. With the default shallow checkout, `test_cited_commits_on_main` fails on every PR. **Action:** comment posted on #17 asking it to run `bash docs/tests/operating-model.test.sh` with `fetch-depth: 0` ([comment](https://github.com/martinmclarnon/bookflow/issues/17#issuecomment-7379902305)), approved by the Product Owner on 2026-12-03.
-- **Re-checked before PR:** _pending_
+- **Re-checked before PR:** 2026-12-03, `clash-check.sh` again: still no other branches or open PRs; `main` hasn't moved since the branch was created. Overlaps unchanged.
 
 ## Change Safety gates (System 2)
 - [ ] Analysis checks: `bash -n` on the test script; the suite passes; mutation checks (this branch's plan commit, and a made-up hash) turn `test_cited_commits_on_main` red; an allowlist line without a reason turns `test_non_citations_have_reasons` red.
@@ -149,10 +150,12 @@ No data requirement. The test reads the repository's own files and git history. 
 
 | AC | Test | Result | Evidence |
 |---|---|---|---|
-| AC1 | `test_cited_commits_on_main` | _pending_ | |
-| AC2 | `test_plan_format_documented` | _pending_ | |
-| AC3 | `test_cited_commits_on_main`, `test_non_citations_have_reasons` + mutation checks | _pending_ | |
-| AC4 | `test_57_done_exception_recorded` | _pending_ | |
+| AC1 | `test_cited_commits_on_main` | ✅ pass | Red on the #57 plan's stale reference (line 149); green after it cites PR #63 and the `main` hash `01fa229` |
+| AC2 | `test_plan_format_documented` | ✅ pass | Red without "Citing evidence"; green after the README section was added |
+| AC3 | `test_cited_commits_on_main`, `test_non_citations_have_reasons` + mutation checks | ✅ pass | Each mutation turned the tests red, and restoring it turned them green: (a) this branch's own plan commit, which exists locally but isn't on `main`; (b) a made-up hash; (c) an allowlist line with no reason; (d) an allowlist entry for one file doesn't hide the same hash cited in another. A shallow clone fails with "needs full history (fetch-depth: 0)" |
+| AC4 | `test_57_done_exception_recorded` | ✅ pass | Red before; green after the #57 plan recorded the Done exception |
+
+Run: `bash docs/tests/operating-model.test.sh` → `PASS: all tests` in 0.69 s (2026-12-03, local; no CI until #17).
 
 This plan cites its own commits by PR number only, following the rule it introduces.
 
