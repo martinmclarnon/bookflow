@@ -94,12 +94,18 @@ hash_candidates() {
       case "$tok" in *[a-f]*) ;; *) continue ;; esac
       printf '%s:%s:%s\n' "$f" "$line" "$tok"
     done
-  done
+  done | sort -u
 }
 
-# True if the hash is listed in the non-citations allowlist (mentioned on purpose, not cited as evidence).
+# True if this hash may be named in this file: listed in the allowlist as mentioned on purpose,
+# not cited as evidence. Scoped to one file, so an entry can't hide the same hash cited elsewhere.
 is_non_citation() {
-  [ -f "$NON_CITATIONS" ] && grep -qE "^$1([[:space:]]|$)" "$NON_CITATIONS"
+  local h="$1" file="$2" lh lf rest
+  [ -f "$NON_CITATIONS" ] || return 1
+  while read -r lh lf rest; do
+    [ "$lh" = "$h" ] && [ "$lf" = "$file" ] && return 0
+  done < "$NON_CITATIONS"
+  return 1
 }
 
 test_cited_commits_on_main() {
@@ -111,7 +117,7 @@ test_cited_commits_on_main() {
   git rev-parse -q --verify "$base^{commit}" >/dev/null || base=main
   git rev-parse -q --verify "$base^{commit}" >/dev/null || { fail "$t" "no origin/main or main to check against"; return; }
   while IFS=: read -r f line h; do
-    is_non_citation "$h" && continue
+    is_non_citation "$h" "$f" && continue
     git merge-base --is-ancestor "$h" "$base" 2>/dev/null || bad="$bad
         $f:$line $h is not on $base. Cite the PR, or the commit's hash on main."
   done < <(hash_candidates)
@@ -119,14 +125,15 @@ test_cited_commits_on_main() {
 }
 
 test_non_citations_have_reasons() {
-  local t=test_non_citations_have_reasons bad="" h reason
+  local t=test_non_citations_have_reasons bad="" h file reason
   [ -f "$NON_CITATIONS" ] || { fail "$t" "missing $NON_CITATIONS"; return; }
-  while read -r h reason; do
+  while read -r h file reason; do
     case "$h" in ''|\#*) continue ;; esac
     if ! printf '%s' "$h" | grep -qE '^[0-9a-f]{7,40}$'; then bad="$bad [$h: not a hash]"
+    elif [ ! -f "$file" ]; then bad="$bad [$h: file '$file' doesn't exist]"
     elif [ -z "$reason" ]; then bad="$bad [$h: no reason]"; fi
   done < "$NON_CITATIONS"
-  if [ -z "$bad" ]; then pass "$t"; else fail "$t" "allowlist lines need '<hash>  <reason>':$bad"; fi
+  if [ -z "$bad" ]; then pass "$t"; else fail "$t" "allowlist lines need '<hash>  <file>  <reason>':$bad"; fi
 }
 
 test_57_done_exception_recorded() {
