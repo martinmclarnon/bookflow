@@ -1,12 +1,15 @@
 diff --git a/events/create-order-event.schema.json b/events/create-order-event.schema.json
+index 218670f..d307438 100644
 --- a/events/create-order-event.schema.json
 +++ b/events/create-order-event.schema.json
-@@ -30,4 +30,8 @@
-     "orderDate": {
+@@ -16,6 +16,10 @@
        "type": "string",
-       "description": "Free-form date string supplied by the client. No format is enforced — another deliberate weakness; see PEDAGOGICAL_SMELLS.md."
-+    },
+       "description": "Identifier of the book being ordered."
+     },
 +    "deliveryDate": {
 +      "type": "string",
 +      "description": "When the customer wants the order delivered."
-     }
++    },
+     "userId": {
+       "type": "string",
+       "description": "Identifier of the ordering user."

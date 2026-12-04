@@ -1,8 +1,15 @@
 diff --git a/src/store/bff-inventory/src/main/kotlin/com/demo/service/BookServiceImpl.kt b/src/store/bff-inventory/src/main/kotlin/com/demo/service/BookServiceImpl.kt
+index d30b7f1..1a9fdaf 100644
 --- a/src/store/bff-inventory/src/main/kotlin/com/demo/service/BookServiceImpl.kt
 +++ b/src/store/bff-inventory/src/main/kotlin/com/demo/service/BookServiceImpl.kt
-@@ -15,2 +15,2 @@
+@@ -13,8 +13,8 @@ class BookServiceImpl(
+     val bookRepository: BookRepository,
+ ) : BookService {
+     override fun list(listBookRequest: ListBookRequest): List<BookResponse> {
 -        val page = bookRepository.findAll(PageRequest.of(listBookRequest.page, listBookRequest.size))
 -        val books: List<Book> = page.get().collect(Collectors.toList())
 +        val bookPage = bookRepository.findAll(PageRequest.of(listBookRequest.page, listBookRequest.size))
 +        val books: List<Book> = bookPage.get().collect(Collectors.toList())
+         return books.map { convertBookToBookResponse(it) }
+     }
+ 

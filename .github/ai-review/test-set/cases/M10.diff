@@ -1,7 +1,13 @@
 diff --git a/src/store/bff-inventory/Dockerfile b/src/store/bff-inventory/Dockerfile
+index a7266b2..2dd1291 100644
 --- a/src/store/bff-inventory/Dockerfile
 +++ b/src/store/bff-inventory/Dockerfile
-@@ -22,2 +22,2 @@
+@@ -20,7 +20,7 @@ FROM eclipse-temurin:17-jre-jammy
+ WORKDIR /app
+ 
  # OpenTelemetry Java agent — see create-order-command/Dockerfile for the rationale.
 -ADD https://repo1.maven.org/maven2/io/opentelemetry/javaagent/opentelemetry-javaagent/2.10.0/opentelemetry-javaagent-2.10.0.jar /opentelemetry-javaagent.jar
 +ADD https://repo1.maven.org/maven2/io/opentelemetry/javaagent/opentelemetry-javaagent/2.11.0/opentelemetry-javaagent-2.11.0.jar /opentelemetry-javaagent.jar
+ 
+ COPY --from=builder /app/build/libs/*.jar /app/app.jar
+ 

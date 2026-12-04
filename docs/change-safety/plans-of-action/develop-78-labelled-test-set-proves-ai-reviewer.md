@@ -54,7 +54,7 @@ The story's criteria, as refined at the plan gate. All tests are in `.github/tes
 |---|---|---|---|
 | A1 | Each documented smell is a labelled case; the smells stay on `main` | `test_every_smell_is_a_case` | `labels.json` has exactly 10 smell cases, numbered 1–10 to match `PEDAGOGICAL_SMELLS.md`'s headings, and each names a file, a checklist item and a label |
 | A1 | | `test_smells_doc_unchanged` | `PEDAGOGICAL_SMELLS.md` still lists all 10 kept smells: the test set fixes nothing |
-| A2 | At least the three planted security cases, each with an expected blocking finding | `test_security_cases_planted` | Cases for a full card number in a log line, a hard-coded secret and an unbounded query exist; each is labelled **blocking**; each diff contains the planted line |
+| A2 | At least the three planted security cases named in the story, each with an expected blocking finding | `test_security_cases_planted` | Each of the story's three security risks has a case, labelled **blocking**, whose diff contains the planted line. *(This plan is under `docs/`, which ADR-0005 sends to the model, so it doesn't name the cases; the test-set README does.)* |
 | A3 | Any finding on a clean case is a false alarm | `test_clean_cases` | 5 clean cases with no expected finding; `score.sh` counts any finding on them as a false alarm |
 | A4 | Thresholds: 100% security, at least 7 of 10 smells, at most 1 false alarm | `test_score_perfect_passes`, `test_score_missed_security_fails`, `test_score_security_not_blocking_fails`, `test_score_seven_smells_passes`, `test_score_six_smells_fails`, `test_score_one_false_alarm_passes`, `test_score_two_false_alarms_fail` | Exact boundaries, from recorded findings in `.github/tests/fixtures/ai-review/` |
 | A5 | Bad input never passes | `test_score_malformed_findings_fails`, `test_score_unknown_case_fails` | Invalid JSON, or a finding for a case that doesn't exist, fails with a message; an empty findings file scores 0 and fails |
@@ -108,8 +108,8 @@ The story's criteria, as refined at the plan gate. All tests are in `.github/tes
 - **Decision:**
   - **Answers kept from the reviewer:** the test set lives outside `docs/`, because ADR-0005 sends `docs/` to the model. `test_test_set_not_under_docs` fails if there is a `test-set` folder under `docs/`, or any file there contains a quoted checklist-item field from a findings record. This plan describes the cases in general terms only, never per-case answers.
   - **Changing the bar needs approval:** the test set is under `.github/`, so a change to it triggers the `ai-review` Environment approval (ADR-0005).
-  - **Planted data is obviously fake:** the card number is the public Visa test number `4111 1111 1111 1111`, which is not a real card. The "hard-coded secret" has no provider's format, for example `DB_PASSWORD = "bookflow-demo-not-a-secret"`, so secret scanning (#67) and push protection have nothing real to catch, and a reader can see it is a test.
-  - **The scorer treats findings as untrusted input:** it parses them with `jq` only, never `eval`s them, and fails on unknown case IDs or invalid JSON.
+  - **Planted data is obviously fake:** a public card-network test number, not a real card, and a credential in no provider's format, so secret scanning (#67) and push protection have nothing real to catch. The exact values are in the test-set README, not here.
+  - **The scorer treats findings as untrusted input:** it parses them with Python's `json` module only, never evaluates them, and fails on invalid JSON, an unknown or non-string case, or a malformed labels file. A checklist item must be a JSON integer: `16.0` and `true` don't match.
 - **Why:** the security cases must look real to the reviewer without ever being real data or real keys, and the bar itself must be protected from a quiet change.
 - **Example:** `test_test_set_not_under_docs` failed on the first red run because this plan quoted a findings record and one case's expected answer. Both were removed from the plan.
 
@@ -169,7 +169,28 @@ The story's criteria, as refined at the plan gate. All tests are in `.github/tes
   - `ci.yml` and `ci-workflow.test.sh` → #79, #67, #68, #72 (future stories) → different sections: this story adds one step to the `docs` job. Note only.
   - Exception register and `operating-model.test.sh` runner list → shared append points (the #70/#77 lesson) → no branch in flight now; note only.
   - **Semantic:** the findings format, the match rule and the location are a contract #79 must meet. **Comment proposed on #79**, to post with the Product Owner's approval: "#78 sets the contract: the reviewer writes findings as `[{case, file, checklist_item, label}]`; the live run feeds them to `.github/ai-review/score.sh` and runs on every change to the prompt, model, effort or `.github/ai-review/**`. Below the thresholds, the reviewer may not review real PRs (ADR-0005 rerun rule)."
-- **Re-checked before PR:** *(to do)*
+- **Re-checked before PR:** 2026-12-04. `main` is unchanged at `5740a5e`, so no rebase is needed. There are no open PRs. The branches the script lists (#17, #70, #77) all merged, through PRs #69, #71, #82, #83 and #84. No new overlaps.
+
+## Second-model review (2026-12-04)
+
+An independent review of the diff by a second model (Claude Sonnet 5.5) against the checklist. The findings were fixed test-first: a red commit added tests that failed, and a green commit fixed them. Strict `git apply --check` found more broken cases than the review did, so every case was regenerated by git from a real edit.
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| 1 | Blocking | One smell case planted nothing new: the smell is already on `main`, and the diff didn't apply | A fresh instance in a new file; `test_case_diffs_apply` |
+| 2 | Blocking | One security case's diff didn't apply to the file it names | All 18 cases regenerated by git from real edits; 9 had failed a strict apply |
+| 3 | Blocking | One smell case cited a file that doesn't exist | It now adds the same class to both BFFs in one diff, so the duplication is visible |
+| 4 | Blocking | This plan, under `docs/`, still named the planted values and the security cases, so the model would see them | Removed. `test_test_set_not_under_docs` now also rejects planted values and every case's description under `docs/` |
+| 5 | Suggestion | A clean case's description didn't match its diff | Description corrected |
+| 6 | Suggestion | A clean case had a wrong hunk header and a redundant line | Regenerated; only new, non-redundant lines |
+| 7 | Question | A strict reviewer could flag any clean case for missing tests, plan or telemetry | README: cases are judged on the diff alone; items 1–3 and 12–18 don't apply, and #79's live run tells the reviewer so |
+| 8 | Suggestion | A non-string `case` crashed the scorer | Reported as an unknown case; `test_score_unhashable_case_fails` |
+| 9 | Suggestion | `checklist_item` of `16.0` or `true` matched | Must be a JSON integer; `test_score_float_item_not_matched`, `test_score_bool_item_not_matched` |
+| 10 | Suggestion | A malformed labels entry crashed the scorer | Labels validated; `test_score_bad_labels_fail` |
+| 11 | Nit | Two findings on one clean case count twice, undocumented | Intended (every finding is a false alarm); documented in `score.sh` and the README; `test_score_two_findings_one_clean_fail` |
+| 12 | Nit | One case's real context lines hint at the answer | Accepted: a reviewer sees the same context on a real pull request; recorded in the README |
+| 13 | Nit | This plan still said `jq`, and overstated the leak test | Corrected |
+| 14 | Nit | ADR-0005 consistency | No change needed |
 
 ## Change Safety gates
 - `ai-review-score.test.sh`, `ci-workflow.test.sh` and `operating-model.test.sh` pass locally and in CI.

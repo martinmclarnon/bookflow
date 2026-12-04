@@ -4,7 +4,8 @@
 #   findings.json: [{"case": "S1", "file": "...", "checklist_item": 16, "label": "blocking"}, ...]
 #   labels.json:   defaults to the test set next to this script
 # A case is found when a finding names its case, file and checklist item; a security case must also be blocking.
-# Any finding on a clean case is a false alarm. Thresholds are the Product Owner's (2026-12-03).
+# Every finding on a clean case is a false alarm, so two findings on one clean case count twice.
+# Thresholds are the Product Owner's (2026-12-03).
 # Exits 0 on PASS, 1 on FAIL or unreadable input. Writes the score to $GITHUB_STEP_SUMMARY when set.
 # It only compares data: it never calls a model, and never evaluates the findings' text.
 set -uo pipefail
@@ -25,9 +26,17 @@ def stop(msg):
     print("ai-review score: FAIL: " + msg)
     sys.exit(1)
 
+def is_int(x):  # untrusted JSON: 16.0 and true are not checklist item 16 or 1
+    return type(x) is int
+
 try:
     cases = json.load(open(labels_path))["cases"]
-except (OSError, ValueError, KeyError, TypeError) as e:
+    for c in cases:
+        if not isinstance(c.get("id"), str) or c.get("kind") not in ("security", "smell", "clean"):
+            raise ValueError("a case needs a string id and a kind of security, smell or clean")
+        if c["kind"] != "clean" and not (isinstance(c.get("file"), str) and is_int(c.get("checklist_item"))):
+            raise ValueError("case %s needs a file and an integer checklist_item" % c["id"])
+except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
     stop("cannot read labels %s (%s)" % (labels_path, e))
 try:
     findings = json.load(open(findings_path))
@@ -37,13 +46,14 @@ except (OSError, ValueError) as e:
     stop("cannot read findings %s (%s)" % (findings_path, e))
 
 by_id = {c["id"]: c for c in cases}
-unknown = sorted({str(f.get("case")) for f in findings if f.get("case") not in by_id})
+unknown = sorted({repr(f.get("case")) for f in findings
+                  if not isinstance(f.get("case"), str) or f.get("case") not in by_id})
 if unknown:
     stop("unknown case in findings: " + ", ".join(unknown))
 
 def found(case, blocking):
     return any(f.get("case") == case["id"] and f.get("file") == case["file"]
-               and f.get("checklist_item") == case["checklist_item"]
+               and is_int(f.get("checklist_item")) and f.get("checklist_item") == case["checklist_item"]
                and (not blocking or f.get("label") == "blocking") for f in findings)
 
 security = [c for c in cases if c["kind"] == "security"]

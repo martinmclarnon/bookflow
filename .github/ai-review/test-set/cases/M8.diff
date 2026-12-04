@@ -1,8 +1,13 @@
 diff --git a/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt b/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt
+index e10bab0..0ccfeb5 100644
 --- a/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt
 +++ b/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt
-@@ -29,2 +29,4 @@
+@@ -26,6 +26,8 @@ class OrderController(
+         )
+         log.info("Received create-order request, generated eventId={}", event.eventId)
          createOrderProducerService.publish(event)
 +        // Also tell the stock service straight away
 +        createOrderProducerService.publishStockReservation(event)
          return ResponseEntity.accepted().body(WebResponse(orderId = event.eventId, status = "ACCEPTED"))
+     }
+ 
