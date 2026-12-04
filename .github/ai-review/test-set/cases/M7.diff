@@ -1,9 +1,8 @@
 diff --git a/src/store/create-order-audit/src/main/kotlin/com/demo/events/CreateOrderEvent.kt b/src/store/create-order-audit/src/main/kotlin/com/demo/events/CreateOrderEvent.kt
+index 263edf1..73b3ffb 100644
 --- a/src/store/create-order-audit/src/main/kotlin/com/demo/events/CreateOrderEvent.kt
 +++ b/src/store/create-order-audit/src/main/kotlin/com/demo/events/CreateOrderEvent.kt
-@@ -6,7 +6,8 @@
- data class CreateOrderEvent(
-     val eventId: String,
+@@ -8,5 +8,6 @@ data class CreateOrderEvent(
      val bookId: String,
      val userId: String,
      val quantity: String,

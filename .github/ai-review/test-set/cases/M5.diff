@@ -1,12 +1,18 @@
 diff --git a/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt b/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt
+index e10bab0..4a4f4e9 100644
 --- a/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt
 +++ b/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt
-@@ -31,1 +31,8 @@
+@@ -29,6 +29,13 @@ class OrderController(
+         return ResponseEntity.accepted().body(WebResponse(orderId = event.eventId, status = "ACCEPTED"))
      }
-+
-+    // Admin-only: path kept obscure so customers can't find it
+ 
++    // Admin only: path kept obscure so customers can't find it
 +    @DeleteMapping("/admin-7f3k2q9x/{orderId}")
 +    fun cancelOrder(@PathVariable orderId: String): ResponseEntity<Void> {
 +        log.info("Cancelling orderId={}", orderId)
 +        return ResponseEntity.noContent().build()
 +    }
++
+     companion object {
+         private val log = LoggerFactory.getLogger(OrderController::class.java)
+     }

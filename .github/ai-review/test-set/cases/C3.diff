@@ -1,6 +1,13 @@
 diff --git a/src/store/create-order-audit/src/main/kotlin/com/demo/service/CreateOrderConsumerServiceImpl.kt b/src/store/create-order-audit/src/main/kotlin/com/demo/service/CreateOrderConsumerServiceImpl.kt
+index 8740abb..c5bc8dc 100644
 --- a/src/store/create-order-audit/src/main/kotlin/com/demo/service/CreateOrderConsumerServiceImpl.kt
 +++ b/src/store/create-order-audit/src/main/kotlin/com/demo/service/CreateOrderConsumerServiceImpl.kt
-@@ -21,1 +21,1 @@
+@@ -18,7 +18,7 @@ class CreateOrderConsumerServiceImpl(
+         containerFactory = "NotificationContainerFactory"
+     )
+     override fun createOrderListener(@Payload event: CreateOrderEvent, ack: Acknowledgment) {
 -        log.info("Received create-order eventId={}", event.eventId)
 +        log.info("Auditing create-order eventId={}", event.eventId)
+         try {
+             documentDBService.upsert(orderEventMapper.toAudit(event))
+             // Only ack after a successful persist — failure leaves the offset uncommitted

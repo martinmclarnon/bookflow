@@ -1,9 +1,13 @@
 diff --git a/docker-compose.yaml b/docker-compose.yaml
+index b7889d5..718edfd 100644
 --- a/docker-compose.yaml
 +++ b/docker-compose.yaml
-@@ -41,4 +41,4 @@
+@@ -40,7 +40,7 @@ services:
+       test: ["CMD-SHELL", "kafka-topics --bootstrap-server demo-kafka:9092 --list >/dev/null 2>&1"]
        interval: 10s
        timeout: 10s
 -      retries: 12
 +      retries: 18
        start_period: 30s
+ 
+   demo-akhq:

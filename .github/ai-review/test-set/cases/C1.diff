@@ -1,6 +1,13 @@
 diff --git a/src/store/create-order-command/src/main/kotlin/com/demo/service/CreateOrderProducerServiceImpl.kt b/src/store/create-order-command/src/main/kotlin/com/demo/service/CreateOrderProducerServiceImpl.kt
+index 609f3f7..ef0283a 100644
 --- a/src/store/create-order-command/src/main/kotlin/com/demo/service/CreateOrderProducerServiceImpl.kt
 +++ b/src/store/create-order-command/src/main/kotlin/com/demo/service/CreateOrderProducerServiceImpl.kt
-@@ -16,1 +16,1 @@
+@@ -13,7 +13,7 @@ class CreateOrderProducerServiceImpl(
+ ) : CreateOrderProducerService {
+ 
+     override fun publish(event: CreateOrderEvent) {
 -        // Truly async — return immediately, log on completion.
 +        // Asynchronous: returns at once and logs when the broker acknowledges.
+         // In production this would be paired with the Outbox pattern so a broker
+         // outage cannot lose the user's intent. See PEDAGOGICAL_SMELLS.md.
+         createOrderKafkaTemplate.send(createOrderTopic, event.eventId, event)

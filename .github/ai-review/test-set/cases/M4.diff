@@ -1,8 +1,12 @@
-diff --git a/src/store/persistent-storage/db-change-management/Dockerfile b/src/store/persistent-storage/db-change-management/Dockerfile
---- a/src/store/persistent-storage/db-change-management/Dockerfile
-+++ b/src/store/persistent-storage/db-change-management/Dockerfile
-@@ -7,2 +7,3 @@
- # Command to execute when the container starts
--CMD liquibase update
-+# Keep the container running after the migration so compose doesn't mark it exited
-+CMD liquibase update && tail -f /dev/null
+diff --git a/src/store/persistent-storage/db-seed/Dockerfile b/src/store/persistent-storage/db-seed/Dockerfile
+new file mode 100644
+index 0000000..cac3ca4
+--- /dev/null
++++ b/src/store/persistent-storage/db-seed/Dockerfile
+@@ -0,0 +1,6 @@
++FROM liquibase/liquibase:4.31
++
++COPY ./seed/. /liquibase/changelog
++
++# Load the demo books once, then keep the container up so compose doesn't mark it exited
++CMD liquibase --changelog-file=seed.xml update && tail -f /dev/null

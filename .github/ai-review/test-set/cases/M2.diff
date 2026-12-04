@@ -1,4 +1,5 @@
 diff --git a/src/store/frontend/.env b/src/store/frontend/.env
+index 2bf7e55..8586363 100644
 --- a/src/store/frontend/.env
 +++ b/src/store/frontend/.env
 @@ -1,2 +1,4 @@

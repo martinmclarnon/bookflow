@@ -1,10 +1,15 @@
 diff --git a/src/store/create-order-command/src/main/kotlin/com/demo/utility/KafkaProducerConfig.kt b/src/store/create-order-command/src/main/kotlin/com/demo/utility/KafkaProducerConfig.kt
+index 12cfad2..36107eb 100644
 --- a/src/store/create-order-command/src/main/kotlin/com/demo/utility/KafkaProducerConfig.kt
 +++ b/src/store/create-order-command/src/main/kotlin/com/demo/utility/KafkaProducerConfig.kt
-@@ -14,2 +14,6 @@
- class KafkaProducerConfig {
-+
-+    // Schema registry credentials for the new avro serializer
+@@ -15,6 +15,10 @@ class KafkaProducerConfig(
+     @Value("\${kafka.order.bootstrap-servers}") private val bootstrapServers: String
+ ) {
+ 
++    // Schema registry credentials for the new Avro serialiser
 +    private val schemaRegistryUser = "bookflow"
 +    private val schemaRegistryPassword = "bookflow-demo-not-a-secret"
- 
++
+     @Bean
+     fun createOrderProducerFactory(): DefaultKafkaProducerFactory<String, CreateOrderEvent> {
+         val config: MutableMap<String, Any> = HashMap()

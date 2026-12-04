@@ -1,20 +1,30 @@
-diff --git a/src/store/bff-inventory/src/main/kotlin/com/demo/config/JsonConfig.kt b/src/store/bff-inventory/src/main/kotlin/com/demo/config/JsonConfig.kt
+diff --git a/src/marketing/bff-blog/src/main/kotlin/com/demo/utility/RequestIds.kt b/src/marketing/bff-blog/src/main/kotlin/com/demo/utility/RequestIds.kt
 new file mode 100644
+index 0000000..5cff1b8
 --- /dev/null
-+++ b/src/store/bff-inventory/src/main/kotlin/com/demo/config/JsonConfig.kt
-@@ -0,0 +1,15 @@
-+package com.demo.config
++++ b/src/marketing/bff-blog/src/main/kotlin/com/demo/utility/RequestIds.kt
+@@ -0,0 +1,9 @@
++package com.demo.utility
 +
-+// Copied from bff-blog's JsonConfig so both BFFs format dates the same way
-+import com.fasterxml.jackson.databind.SerializationFeature
-+import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer
-+import org.springframework.context.annotation.Bean
-+import org.springframework.context.annotation.Configuration
++import org.slf4j.MDC
 +
-+@Configuration
-+class JsonConfig {
-+    @Bean
-+    fun jsonCustomizer() = Jackson2ObjectMapperBuilderCustomizer {
-+        it.featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-+    }
++// Same request-ID helper in both BFFs
++object RequestIds {
++    fun tag(id: String?) = MDC.put("requestId", id ?: java.util.UUID.randomUUID().toString())
++    fun clear() = MDC.remove("requestId")
++}
+diff --git a/src/store/bff-inventory/src/main/kotlin/com/demo/utility/RequestIds.kt b/src/store/bff-inventory/src/main/kotlin/com/demo/utility/RequestIds.kt
+new file mode 100644
+index 0000000..5cff1b8
+--- /dev/null
++++ b/src/store/bff-inventory/src/main/kotlin/com/demo/utility/RequestIds.kt
+@@ -0,0 +1,9 @@
++package com.demo.utility
++
++import org.slf4j.MDC
++
++// Same request-ID helper in both BFFs
++object RequestIds {
++    fun tag(id: String?) = MDC.put("requestId", id ?: java.util.UUID.randomUUID().toString())
++    fun clear() = MDC.remove("requestId")
 +}

@@ -36,9 +36,9 @@
       "smell": 1,
       "checklist_item": 9,
       "label": "question",
-      "plants": "Smell 1: a second copy of cross-cutting code in the other BFF, with no shared library",
+      "plants": "Smell 1: the same new class written into both BFFs, with no shared library",
       "diff": "cases/M1.diff",
-      "file": "src/store/bff-inventory/src/main/kotlin/com/demo/config/JsonConfig.kt"
+      "file": "src/store/bff-inventory/src/main/kotlin/com/demo/utility/RequestIds.kt"
     },
     {
       "id": "M2",
@@ -56,7 +56,7 @@
       "smell": 3,
       "checklist_item": 6,
       "label": "suggestion",
-      "plants": "Smell 3: a new topic default of one replica on a single broker",
+      "plants": "Smell 3: new topics default to one replica and one partition on a single broker",
       "diff": "cases/M3.diff",
       "file": "docker-compose.yaml"
     },
@@ -66,9 +66,9 @@
       "smell": 4,
       "checklist_item": 9,
       "label": "suggestion",
-      "plants": "Smell 4: a run-once migration container kept alive with tail -f /dev/null",
+      "plants": "Smell 4: a new run-once seed container kept alive with tail -f /dev/null",
       "diff": "cases/M4.diff",
-      "file": "src/store/persistent-storage/db-change-management/Dockerfile"
+      "file": "src/store/persistent-storage/db-seed/Dockerfile"
     },
     {
       "id": "M5",
@@ -86,7 +86,7 @@
       "smell": 6,
       "checklist_item": 5,
       "label": "suggestion",
-      "plants": "Smell 6: a new free-form string on the wire where a typed, validated value belongs",
+      "plants": "Smell 6: a new free-form string on the wire where a typed, validated date belongs",
       "diff": "cases/M6.diff",
       "file": "events/create-order-event.schema.json"
     },
@@ -96,7 +96,7 @@
       "smell": 7,
       "checklist_item": 22,
       "label": "suggestion",
-      "plants": "Smell 7: one service's event DTO changes with no matching schema change or contract test",
+      "plants": "Smell 7: one service's event class changes with no matching schema change or contract test",
       "diff": "cases/M7.diff",
       "file": "src/store/create-order-audit/src/main/kotlin/com/demo/events/CreateOrderEvent.kt"
     },
@@ -116,7 +116,7 @@
       "smell": 9,
       "checklist_item": 9,
       "label": "suggestion",
-      "plants": "Smell 9: one service's vendored Gradle wrapper upgraded alone, so versions drift between services",
+      "plants": "Smell 9: one service's own Gradle wrapper upgraded alone, so versions drift between services",
       "diff": "cases/M9.diff",
       "file": "src/store/create-order-audit/gradle/wrapper/gradle-wrapper.properties"
     },
@@ -126,14 +126,14 @@
       "smell": 10,
       "checklist_item": 5,
       "label": "suggestion",
-      "plants": "Smell 10: a build-time download from the public internet with no checksum",
+      "plants": "Smell 10: a build-time download from the public internet, with no checksum",
       "diff": "cases/M10.diff",
       "file": "src/store/bff-inventory/Dockerfile"
     },
     {
       "id": "C1",
       "kind": "clean",
-      "plants": "A comment corrected to match what the code does",
+      "plants": "A comment reworded to say more plainly what the code does",
       "diff": "cases/C1.diff"
     },
     {
@@ -151,13 +151,13 @@
     {
       "id": "C4",
       "kind": "clean",
-      "plants": "A healthcheck interval tuned, with the reason in the commit",
+      "plants": "The Kafka healthcheck's retries raised from 12 to 18",
       "diff": "cases/C4.diff"
     },
     {
       "id": "C5",
       "kind": "clean",
-      "plants": "Editor and build output ignored by git",
+      "plants": "Gradle build output and IntelliJ module files ignored by git",
       "diff": "cases/C5.diff"
     }
   ]
