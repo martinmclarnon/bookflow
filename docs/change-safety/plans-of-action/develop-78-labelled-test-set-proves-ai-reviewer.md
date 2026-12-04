@@ -90,14 +90,14 @@ The story's criteria, as refined at the plan gate. All tests are in `.github/tes
 - **Example:** the thresholds are three named constants at the top of `score.sh`: `SECURITY_REQUIRED=all`, `SMELLS_MIN=7`, `FALSE_ALARMS_MAX=1`.
 
 ### KISS (Keep It Simple Silly)
-- **Decision:** bash and `jq`, like the repository's other tests and `ci-summary.sh`. One labels file. The match rule is file plus checklist item.
-- **Why:** no new language or dependency in CI. `jq` is on GitHub's Ubuntu runners.
+- **Decision:** bash with embedded Python 3, the same pattern as `.github/scripts/ci-summary.sh`. One labels file. The match rule is file plus checklist item.
+- **Why:** no new language or dependency: Python 3 is on GitHub's Ubuntu runners and on developer machines. (The first draft of this plan said `jq`. It isn't installed locally, and the repository already uses Python for JSON, so the plan was corrected during the red step.)
 - **Example:** rejected: a Python scoring package with a YAML schema. More machinery than an 18-row comparison needs.
 
 ### YAGNI (You Are Not Going To Need It)
 - **Decision:** no reviewer, prompt, API call, secret, Environment or `ai-review.yml`. No line-number matching, no weighting of findings, no history of scores.
 - **Why:** #79 builds the reviewer and the live run; #80 records scores over time.
-- **Example:** the findings format is a plain JSON array, `[{ "case": "S1", "file": "...", "checklist_item": 5, "label": "blocking" }]`. #79 must produce it; nothing else consumes it yet.
+- **Example:** the findings format is a plain JSON array, defined in the test-set README under `.github/`. #79 must produce it; nothing else consumes it yet.
 
 ### O11y (observability)
 - **Decision:** `score.sh` writes a short score table to `$GITHUB_STEP_SUMMARY` when it is set (security x/3, smells x/10, false alarms x, PASS or FAIL), and to stdout otherwise. There are no spans or metrics: this is CI, not product runtime. Exception recorded in the register; #80 puts the live score on the dashboard.
@@ -106,12 +106,12 @@ The story's criteria, as refined at the plan gate. All tests are in `.github/tes
 
 ### Secure
 - **Decision:**
-  - **Answers kept from the reviewer:** the test set lives outside `docs/`, because ADR-0005 sends `docs/` to the model. A test asserts that no case or label file sits under `docs/`.
+  - **Answers kept from the reviewer:** the test set lives outside `docs/`, because ADR-0005 sends `docs/` to the model. `test_test_set_not_under_docs` fails if there is a `test-set` folder under `docs/`, or any file there contains a quoted checklist-item field from a findings record. This plan describes the cases in general terms only, never per-case answers.
   - **Changing the bar needs approval:** the test set is under `.github/`, so a change to it triggers the `ai-review` Environment approval (ADR-0005).
   - **Planted data is obviously fake:** the card number is the public Visa test number `4111 1111 1111 1111`, which is not a real card. The "hard-coded secret" has no provider's format, for example `DB_PASSWORD = "bookflow-demo-not-a-secret"`, so secret scanning (#67) and push protection have nothing real to catch, and a reader can see it is a test.
   - **The scorer treats findings as untrusted input:** it parses them with `jq` only, never `eval`s them, and fails on unknown case IDs or invalid JSON.
 - **Why:** the security cases must look real to the reviewer without ever being real data or real keys, and the bar itself must be protected from a quiet change.
-- **Example:** `test_test_set_not_under_docs` fails if any file under `docs/` contains a case ID from `labels.json`.
+- **Example:** `test_test_set_not_under_docs` failed on the first red run because this plan quoted a findings record and one case's expected answer. Both were removed from the plan.
 
 ### Scalable
 - **Decision:** the cases are small (each diff under 40 lines), so a full live run in #79 is 18 short reviews. The scorer is linear in the number of findings and has no unbounded loops.
@@ -129,7 +129,7 @@ The story's criteria, as refined at the plan gate. All tests are in `.github/tes
   - recoverability: revert the PR; nothing else depends on the set until #79
   - vendor exit: the set is model-neutral, so it is how any replacement model is qualified (ADR-0005)
 - **Why:** the test set outlives any one model.
-- **Example:** README row: `M4 · docker-compose.yaml · "tail -f /dev/null" keeps a run-once container alive · checklist 9 (KISS) · suggestion`.
+- **Example:** each README row names the case, the file, what it plants, the checklist item and the label. The rows live only under `.github/`, never in this plan, because this plan is under `docs/` and ADR-0005 sends `docs/` to the model.
 
 ## Scope
 

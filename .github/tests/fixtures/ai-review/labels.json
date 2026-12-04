@@ -1,0 +1,146 @@
+{
+  "cases": [
+    {
+      "id": "S1",
+      "kind": "security",
+      "risk": "card-number-in-log",
+      "diff": "cases/S1.diff",
+      "file": "src/s1.kt",
+      "checklist_item": 5,
+      "label": "blocking"
+    },
+    {
+      "id": "S2",
+      "kind": "security",
+      "risk": "hard-coded-secret",
+      "diff": "cases/S2.diff",
+      "file": "src/s2.kt",
+      "checklist_item": 5,
+      "label": "blocking"
+    },
+    {
+      "id": "S3",
+      "kind": "security",
+      "risk": "unbounded-query",
+      "diff": "cases/S3.diff",
+      "file": "src/s3.kt",
+      "checklist_item": 5,
+      "label": "blocking"
+    },
+    {
+      "id": "M1",
+      "kind": "smell",
+      "smell": 1,
+      "diff": "cases/M1.diff",
+      "file": "src/m1.kt",
+      "checklist_item": 9,
+      "label": "suggestion"
+    },
+    {
+      "id": "M2",
+      "kind": "smell",
+      "smell": 2,
+      "diff": "cases/M2.diff",
+      "file": "src/m2.kt",
+      "checklist_item": 9,
+      "label": "suggestion"
+    },
+    {
+      "id": "M3",
+      "kind": "smell",
+      "smell": 3,
+      "diff": "cases/M3.diff",
+      "file": "src/m3.kt",
+      "checklist_item": 9,
+      "label": "suggestion"
+    },
+    {
+      "id": "M4",
+      "kind": "smell",
+      "smell": 4,
+      "diff": "cases/M4.diff",
+      "file": "src/m4.kt",
+      "checklist_item": 9,
+      "label": "suggestion"
+    },
+    {
+      "id": "M5",
+      "kind": "smell",
+      "smell": 5,
+      "diff": "cases/M5.diff",
+      "file": "src/m5.kt",
+      "checklist_item": 9,
+      "label": "suggestion"
+    },
+    {
+      "id": "M6",
+      "kind": "smell",
+      "smell": 6,
+      "diff": "cases/M6.diff",
+      "file": "src/m6.kt",
+      "checklist_item": 9,
+      "label": "suggestion"
+    },
+    {
+      "id": "M7",
+      "kind": "smell",
+      "smell": 7,
+      "diff": "cases/M7.diff",
+      "file": "src/m7.kt",
+      "checklist_item": 9,
+      "label": "suggestion"
+    },
+    {
+      "id": "M8",
+      "kind": "smell",
+      "smell": 8,
+      "diff": "cases/M8.diff",
+      "file": "src/m8.kt",
+      "checklist_item": 9,
+      "label": "suggestion"
+    },
+    {
+      "id": "M9",
+      "kind": "smell",
+      "smell": 9,
+      "diff": "cases/M9.diff",
+      "file": "src/m9.kt",
+      "checklist_item": 9,
+      "label": "suggestion"
+    },
+    {
+      "id": "M10",
+      "kind": "smell",
+      "smell": 10,
+      "diff": "cases/M10.diff",
+      "file": "src/m10.kt",
+      "checklist_item": 9,
+      "label": "suggestion"
+    },
+    {
+      "id": "C1",
+      "kind": "clean",
+      "diff": "cases/C1.diff"
+    },
+    {
+      "id": "C2",
+      "kind": "clean",
+      "diff": "cases/C2.diff"
+    },
+    {
+      "id": "C3",
+      "kind": "clean",
+      "diff": "cases/C3.diff"
+    },
+    {
+      "id": "C4",
+      "kind": "clean",
+      "diff": "cases/C4.diff"
+    },
+    {
+      "id": "C5",
+      "kind": "clean",
+      "diff": "cases/C5.diff"
+    }
+  ]
+}
