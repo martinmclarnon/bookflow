@@ -202,11 +202,11 @@ An independent review of the diff by a second model (Claude Sonnet 5.5) against 
 
 | AC | Test | Result | Evidence |
 |---|---|---|---|
-| A1 | `test_every_smell_is_a_case`, `test_smells_doc_unchanged` | Pass | PR #85: red `3b163ad` fails, green `2965409` passes; CI `docs` job, run 47301468107 |
+| A1 | `test_every_smell_is_a_case`, `test_smells_doc_unchanged` | Pass | PR #85: the first red commit fails, the first green commit passes; CI `docs` job, run 47301468107 |
 | A2 | `test_security_cases_planted` | Pass | PR #85, same run |
 | A3 | `test_clean_cases`, `test_score_one_false_alarm_passes`, `test_score_two_false_alarms_fail`, `test_score_two_findings_one_clean_fail` | Pass | PR #85, same run |
 | A4 | `test_score_perfect_passes`, `_missed_security_fails`, `_security_not_blocking_fails`, `_seven_smells_passes`, `_six_smells_fails` | Pass | PR #85, same run |
-| A5 | `test_score_malformed_findings_fails`, `_unknown_case_fails`, `_empty_findings_fails`, `_float_item_not_matched`, `_bool_item_not_matched`, `_unhashable_case_fails`, `_bad_labels_fail` | Pass | PR #85: review red `36e4bbb` fails, green `1c84689` passes |
+| A5 | `test_score_malformed_findings_fails`, `_unknown_case_fails`, `_empty_findings_fails`, `_float_item_not_matched`, `_bool_item_not_matched`, `_unhashable_case_fails`, `_bad_labels_fail` | Pass | PR #85: the review red commit fails, the review green commit passes |
 | A6 | `test_docs_job_runs_ai_review_score_tests` | Pass | PR #85; the `docs` job's step "AI reviewer test set and scorer tests" ran and passed |
 | Fair cases | `test_case_diffs_apply`, `test_case_diffs_are_small`, `test_test_set_not_under_docs` | Pass | PR #85: all 18 cases apply to `main` |
 | Knowledge | `test_adr_0005_test_set_location` | Pass | PR #85, same run |
