@@ -164,6 +164,12 @@ No data requirement: documentation and docs tests only. Nothing calls the Claude
   - `c4.md` → #59 → **semantic**: #59 will redraw the diagrams; this story adds a note only, and #59 must include the Claude API. **Comment posted on #59** (Product Owner approved, 2026-12-03).
   - ADR-0004's `ci.yml` contracts (no secrets, no job-level permissions, every job in `ci-passed`) → #79 → **semantic**: resolved by the separate workflow (Product Owner, 2026-12-03); #79 must leave `ci.yml` and its tests unchanged.
 - **Re-checked before PR:** 2026-12-03. Unchanged: #70's branch still has no PR and appends to the same register row and test list, so this PR is rebased after #70 merges and before it is marked ready. ADR-0004 is also named by #68 and #73 (future stories): the one-line *Consequences* addition records the reviewer's exception to the `ci-passed` contract, which #68 (making `ci-passed` required) must keep.
+- **Resolved after #70 merged:** 2026-12-04. #70 (PRs #83 and #84) merged first, so this branch was rebased onto `main` at `49ca503`, keeping both sides as agreed:
+  - exception register: #70's row, then #77's
+  - `operating-model.test.sh`: #70's three tests (`test_security_policy`, `test_security_triage_rules`, `test_readme_knowledge_only_in_repo`), then #77's nine, in both the definitions and the runner list
+  - #70's other files (`docs/README.md`, `docs/change-safety/analysis-rules.md`, `docs/SECURITY.md`) applied without conflict
+
+  Both `docs/tests/operating-model.test.sh` and `.github/tests/ci-workflow.test.sh` pass locally with every test from both stories.
 
 ## Product Owner decisions at the plan gate (2026-12-03)
 1. **Sequencing with #70:** work proceeds now on this branch. Before the PR is marked ready, it is rebased onto `main` after #70 merges, and the append conflicts in the exception register and the docs test file are resolved by keeping both entries.
