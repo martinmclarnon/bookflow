@@ -212,6 +212,8 @@ An independent review of the diff by a second model (Claude Sonnet 5.5) against 
 | Knowledge | `test_adr_0005_test_set_location` | Pass | PR #85, same run |
 | Exception | `test_78_exception_recorded` | Pass | PR #85, same run |
 | Verified by hand | `score.sh` on a passing and a failing fixture, and on the real labels with no findings | As expected | PASS exits 0; FAIL exits 1 with its reason; the job-summary table renders |
+| Local | `tilt up` on this branch (Docker Compose); the five application services triggered; `tilt wait --for=condition=Ready` on the services, Kafka, both databases and the observability stack | Pass | 2026-12-04, on PR #85 before merge. No runtime change, so the check is that nothing broke: every runnable Tilt resource `ok`; storefront `GET http://localhost:8083/` returns 200; the inventory API the storefront calls returns `status: OK` with 3 books ("The Great Gatsby", …). `tilt down` afterwards. Done after the PR opened, not before as the `/develop` skill requires: a process miss, recorded here. |
+| Review | Second-model review of the diff (Claude Sonnet 5.5) | 14 findings, all resolved | See *Second-model review* above: 4 blocking, fixed test-first in PR #85 |
 | `dx:ci-duration` | `docs` job timing | 6 s | Run 47301468107; the job runs in parallel, so the p50 (2 min 1 s) is unchanged |
 
 ## Knowledge updates (System 5)
