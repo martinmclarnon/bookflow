@@ -91,20 +91,39 @@ test_case_diffs_are_small() {
   if [ -z "$bad" ]; then pass $t; else fail $t "$bad"; fi
 }
 
+# Each case is a fair test: its diff applies cleanly to the real files on this branch's base.
+test_case_diffs_apply() {
+  local t=test_case_diffs_apply; need_labels $t || return
+  local d bad="" err
+  while IFS= read -r d; do
+    err=$(git apply --check "$SET/$d" 2>&1) || bad="$bad [$d: ${err%%$'\n'*}]"
+  done < <(q 'print("\n".join(c["diff"] for c in cases))')
+  if [ -z "$bad" ]; then pass $t; else fail $t "$bad"; fi
+}
+
 # Secure: the answers never sit under docs/, which ADR-0005 sends to the model with every review.
 test_test_set_not_under_docs() {
-  local t=test_test_set_not_under_docs found
-  found=$( { find docs -type d -name test-set -print; grep -rlE '"checklist_item"' docs; } 2>/dev/null | head -5)
-  if [ -z "$found" ]; then pass $t; else fail $t "test-set material under docs/: $found"; fi
+  local t=test_test_set_not_under_docs found="" s
+  found=$(find docs -type d -name test-set -print 2>/dev/null | head -3)
+  # Planted data, findings records and each case's description must not appear under docs/.
+  for s in '4111[ -]?1111' 'not-a-secret' '"checklist_item"'; do
+    grep -rqiE -- "$s" docs && found="$found [docs/ contains $s]"
+  done
+  if need_labels $t 2>/dev/null; then
+    while IFS= read -r s; do
+      grep -rqiF -- "$s" docs && found="$found [docs/ describes a case: $s]"
+    done < <(q 'print("\n".join(c["plants"] for c in cases))')
+  fi
+  if [ -z "$found" ]; then pass $t; else fail $t "test-set material under docs/:$found"; fi
 }
 
 # ── Scorer ──────────────────────────────────────────────────────────────────
 
 # score_case <name> <expected exit> <expected text> <findings fixture>
 score_case() {
-  local t="test_score_$1" want="$2" text="$3" f="$FIX/$4" out code
+  local t="test_score_$1" want="$2" text="$3" f="$FIX/$4" l="$FIX/${5:-labels.json}" out code
   [ -x "$SCORE" ] || { fail "$t" "missing or not executable: $SCORE"; return; }
-  out=$(GITHUB_STEP_SUMMARY='' "$SCORE" "$f" "$FIX/labels.json" 2>&1); code=$?
+  out=$(GITHUB_STEP_SUMMARY='' "$SCORE" "$f" "$l" 2>&1); code=$?
   if [ "$code" != "$want" ]; then fail "$t" "exit $code, expected $want: $out"
   elif ! printf '%s\n' "$out" | grep -qiE -- "$text"; then fail "$t" "output lacks [$text]: $out"
   else pass "$t"; fi
@@ -119,10 +138,15 @@ test_score_thresholds() {
   score_case six_smells_fails               1 'smells 6/10.*FAIL'                               six-smells.json
   score_case one_false_alarm_passes         0 'false alarms 1.*PASS'                            one-false-alarm.json
   score_case two_false_alarms_fail          1 'false alarms 2.*FAIL'                            two-false-alarms.json
+  score_case two_findings_one_clean_fail    1 'false alarms 2.*FAIL'                            two-findings-one-clean.json
 }
 
 # A5: bad input never passes.
 test_score_bad_input() {
+  score_case float_item_not_matched   1 'security 2/3.*FAIL'    float-item.json
+  score_case bool_item_not_matched    1 'security 2/3.*FAIL'    bool-item.json
+  score_case unhashable_case_fails    1 'unknown case'          unhashable-case.json
+  score_case bad_labels_fail          1 'cannot read labels'    perfect.json bad-labels.json
   score_case malformed_findings_fails 1 'cannot read findings'  malformed.json
   score_case unknown_case_fails       1 'unknown case'          unknown-case.json
   score_case empty_findings_fails     1 'security 0/3.*FAIL'    empty.json
@@ -143,6 +167,7 @@ test_smells_doc_unchanged
 test_security_cases_planted
 test_clean_cases
 test_case_diffs_are_small
+test_case_diffs_apply
 test_test_set_not_under_docs
 test_score_thresholds
 test_score_bad_input
