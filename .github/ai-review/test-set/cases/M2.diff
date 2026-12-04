@@ -1,0 +1,8 @@
+diff --git a/src/store/frontend/.env b/src/store/frontend/.env
+--- a/src/store/frontend/.env
++++ b/src/store/frontend/.env
+@@ -1,2 +1,4 @@
+ VUE_APP_BASE_URL=http://localhost:8082/n86e5252c4bve2egkraw
+ VUE_APP_BOOKS_ENDPOINT=/v1/q91ts0d5hix47glh552o
++# Override per environment by setting VUE_APP_ORDERS_URL on the container
++VUE_APP_ORDERS_URL=http://localhost:8083/v1/x1wwg6t2hdc5ukvejdf5

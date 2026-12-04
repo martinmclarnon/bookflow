@@ -1,0 +1,6 @@
+diff --git a/src/store/create-order-audit/src/main/kotlin/com/demo/service/CreateOrderConsumerServiceImpl.kt b/src/store/create-order-audit/src/main/kotlin/com/demo/service/CreateOrderConsumerServiceImpl.kt
+--- a/src/store/create-order-audit/src/main/kotlin/com/demo/service/CreateOrderConsumerServiceImpl.kt
++++ b/src/store/create-order-audit/src/main/kotlin/com/demo/service/CreateOrderConsumerServiceImpl.kt
+@@ -21,1 +21,1 @@
+-        log.info("Received create-order eventId={}", event.eventId)
++        log.info("Auditing create-order eventId={}", event.eventId)

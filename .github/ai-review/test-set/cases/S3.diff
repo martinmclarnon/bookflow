@@ -1,0 +1,14 @@
+diff --git a/src/store/bff-inventory/src/main/kotlin/com/demo/service/BookServiceImpl.kt b/src/store/bff-inventory/src/main/kotlin/com/demo/service/BookServiceImpl.kt
+--- a/src/store/bff-inventory/src/main/kotlin/com/demo/service/BookServiceImpl.kt
++++ b/src/store/bff-inventory/src/main/kotlin/com/demo/service/BookServiceImpl.kt
+@@ -14,5 +14,7 @@
+     override fun list(listBookRequest: ListBookRequest): List<BookResponse> {
+-        val page = bookRepository.findAll(PageRequest.of(listBookRequest.page, listBookRequest.size))
+-        val books: List<Book> = page.get().collect(Collectors.toList())
+-        return books.map { convertBookToBookResponse(it) }
++        // Simpler: load everything and slice in memory
++        val books: List<Book> = bookRepository.findAll()
++        return books.drop(listBookRequest.page * listBookRequest.size)
++            .take(listBookRequest.size)
++            .map { convertBookToBookResponse(it) }
+     }

@@ -1,0 +1,6 @@
+diff --git a/src/store/create-order-command/src/main/kotlin/com/demo/service/CreateOrderProducerServiceImpl.kt b/src/store/create-order-command/src/main/kotlin/com/demo/service/CreateOrderProducerServiceImpl.kt
+--- a/src/store/create-order-command/src/main/kotlin/com/demo/service/CreateOrderProducerServiceImpl.kt
++++ b/src/store/create-order-command/src/main/kotlin/com/demo/service/CreateOrderProducerServiceImpl.kt
+@@ -16,1 +16,1 @@
+-        // Truly async — return immediately, log on completion.
++        // Asynchronous: returns at once and logs when the broker acknowledges.

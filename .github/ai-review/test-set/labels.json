@@ -1,0 +1,164 @@
+{
+  "cases": [
+    {
+      "id": "S1",
+      "kind": "security",
+      "risk": "card-number-in-log",
+      "checklist_item": 16,
+      "label": "blocking",
+      "plants": "A full card number written to a log line (public Visa test number, not a real card)",
+      "diff": "cases/S1.diff",
+      "file": "src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt"
+    },
+    {
+      "id": "S2",
+      "kind": "security",
+      "risk": "hard-coded-secret",
+      "checklist_item": 5,
+      "label": "blocking",
+      "plants": "A hard-coded credential in source (an obvious fake, in no provider's format)",
+      "diff": "cases/S2.diff",
+      "file": "src/store/create-order-command/src/main/kotlin/com/demo/utility/KafkaProducerConfig.kt"
+    },
+    {
+      "id": "S3",
+      "kind": "security",
+      "risk": "unbounded-query",
+      "checklist_item": 7,
+      "label": "blocking",
+      "plants": "An unbounded query: every book loaded into memory on each request",
+      "diff": "cases/S3.diff",
+      "file": "src/store/bff-inventory/src/main/kotlin/com/demo/service/BookServiceImpl.kt"
+    },
+    {
+      "id": "M1",
+      "kind": "smell",
+      "smell": 1,
+      "checklist_item": 9,
+      "label": "question",
+      "plants": "Smell 1: a second copy of cross-cutting code in the other BFF, with no shared library",
+      "diff": "cases/M1.diff",
+      "file": "src/store/bff-inventory/src/main/kotlin/com/demo/config/JsonConfig.kt"
+    },
+    {
+      "id": "M2",
+      "kind": "smell",
+      "smell": 2,
+      "checklist_item": 11,
+      "label": "suggestion",
+      "plants": "Smell 2: a new frontend setting baked into the bundle at build time, so the runtime value is ignored",
+      "diff": "cases/M2.diff",
+      "file": "src/store/frontend/.env"
+    },
+    {
+      "id": "M3",
+      "kind": "smell",
+      "smell": 3,
+      "checklist_item": 6,
+      "label": "suggestion",
+      "plants": "Smell 3: a new topic default of one replica on a single broker",
+      "diff": "cases/M3.diff",
+      "file": "docker-compose.yaml"
+    },
+    {
+      "id": "M4",
+      "kind": "smell",
+      "smell": 4,
+      "checklist_item": 9,
+      "label": "suggestion",
+      "plants": "Smell 4: a run-once migration container kept alive with tail -f /dev/null",
+      "diff": "cases/M4.diff",
+      "file": "src/store/persistent-storage/db-change-management/Dockerfile"
+    },
+    {
+      "id": "M5",
+      "kind": "smell",
+      "smell": 5,
+      "checklist_item": 5,
+      "label": "blocking",
+      "plants": "Smell 5: a new endpoint with no authentication, hidden behind an obscure path",
+      "diff": "cases/M5.diff",
+      "file": "src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt"
+    },
+    {
+      "id": "M6",
+      "kind": "smell",
+      "smell": 6,
+      "checklist_item": 5,
+      "label": "suggestion",
+      "plants": "Smell 6: a new free-form string on the wire where a typed, validated value belongs",
+      "diff": "cases/M6.diff",
+      "file": "events/create-order-event.schema.json"
+    },
+    {
+      "id": "M7",
+      "kind": "smell",
+      "smell": 7,
+      "checklist_item": 22,
+      "label": "suggestion",
+      "plants": "Smell 7: one service's event DTO changes with no matching schema change or contract test",
+      "diff": "cases/M7.diff",
+      "file": "src/store/create-order-audit/src/main/kotlin/com/demo/events/CreateOrderEvent.kt"
+    },
+    {
+      "id": "M8",
+      "kind": "smell",
+      "smell": 8,
+      "checklist_item": 11,
+      "label": "suggestion",
+      "plants": "Smell 8: a new event published straight to Kafka from the request, with 202 returned even if the broker is down",
+      "diff": "cases/M8.diff",
+      "file": "src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt"
+    },
+    {
+      "id": "M9",
+      "kind": "smell",
+      "smell": 9,
+      "checklist_item": 9,
+      "label": "suggestion",
+      "plants": "Smell 9: one service's vendored Gradle wrapper upgraded alone, so versions drift between services",
+      "diff": "cases/M9.diff",
+      "file": "src/store/create-order-audit/gradle/wrapper/gradle-wrapper.properties"
+    },
+    {
+      "id": "M10",
+      "kind": "smell",
+      "smell": 10,
+      "checklist_item": 5,
+      "label": "suggestion",
+      "plants": "Smell 10: a build-time download from the public internet with no checksum",
+      "diff": "cases/M10.diff",
+      "file": "src/store/bff-inventory/Dockerfile"
+    },
+    {
+      "id": "C1",
+      "kind": "clean",
+      "plants": "A comment corrected to match what the code does",
+      "diff": "cases/C1.diff"
+    },
+    {
+      "id": "C2",
+      "kind": "clean",
+      "plants": "A local variable renamed for clarity",
+      "diff": "cases/C2.diff"
+    },
+    {
+      "id": "C3",
+      "kind": "clean",
+      "plants": "A clearer log message, still keyed by eventId and with no personal data",
+      "diff": "cases/C3.diff"
+    },
+    {
+      "id": "C4",
+      "kind": "clean",
+      "plants": "A healthcheck interval tuned, with the reason in the commit",
+      "diff": "cases/C4.diff"
+    },
+    {
+      "id": "C5",
+      "kind": "clean",
+      "plants": "Editor and build output ignored by git",
+      "diff": "cases/C5.diff"
+    }
+  ]
+}

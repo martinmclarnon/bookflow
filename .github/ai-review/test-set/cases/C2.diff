@@ -1,0 +1,8 @@
+diff --git a/src/store/bff-inventory/src/main/kotlin/com/demo/service/BookServiceImpl.kt b/src/store/bff-inventory/src/main/kotlin/com/demo/service/BookServiceImpl.kt
+--- a/src/store/bff-inventory/src/main/kotlin/com/demo/service/BookServiceImpl.kt
++++ b/src/store/bff-inventory/src/main/kotlin/com/demo/service/BookServiceImpl.kt
+@@ -15,2 +15,2 @@
+-        val page = bookRepository.findAll(PageRequest.of(listBookRequest.page, listBookRequest.size))
+-        val books: List<Book> = page.get().collect(Collectors.toList())
++        val bookPage = bookRepository.findAll(PageRequest.of(listBookRequest.page, listBookRequest.size))
++        val books: List<Book> = bookPage.get().collect(Collectors.toList())

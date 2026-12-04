@@ -104,6 +104,8 @@ jobs:
         run: bash docs/tests/operating-model.test.sh
       - name: CI workflow tests
         run: bash .github/tests/ci-workflow.test.sh
+      - name: AI reviewer test set and scorer tests
+        run: bash .github/tests/ai-review-score.test.sh
 
   # The one check to require (#68). Passes only if every job that ran passed; skipped jobs are fine.
   # Every other job must be listed in needs. #67: add each analysis job here.
