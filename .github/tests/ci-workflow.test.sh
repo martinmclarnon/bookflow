@@ -131,6 +131,12 @@ test_docs_job_full_history() {
     'bash docs/tests/operating-model\.test\.sh' 'bash \.github/tests/ci-workflow\.test\.sh'
 }
 
+# #78 (A6): the docs job runs the AI reviewer test set and scorer tests on every pull request.
+test_docs_job_runs_ai_review_score_tests() {
+  local t=test_docs_job_runs_ai_review_score_tests; need_wf $t || return
+  has_all $t "$(block "$WF" '^  docs:')" 'run: bash \.github/tests/ai-review-score\.test\.sh'
+}
+
 # F4: ci-passed always runs and waits for every other job, so one required check (#68) covers them all.
 # #67: a new analysis job must be added to ci-passed's needs, or this fails.
 test_ci_passed_always_runs() {
@@ -215,6 +221,7 @@ test_dependency_caching
 test_triggers_target_main_only
 test_service_matrix_and_frontend
 test_docs_job_full_history
+test_docs_job_runs_ai_review_score_tests
 test_ci_passed_always_runs
 test_changed_areas
 test_changed_areas_lists_every_service

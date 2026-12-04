@@ -283,6 +283,18 @@ test_77_exception_recorded() {
     '^\| Shadow mode \|.*advice only.*never blocks.*never approves'
 }
 
+# #78: where the labelled test set lives, and why never under docs/ (ADR-0005 sends docs/ to the model).
+test_adr_0005_test_set_location() {
+  has test_adr_0005_test_set_location architectural-decision-records/ADR-0005.md \
+    '^- \*\*Test set:\*\* .*`\.github/ai-review/test-set/`.*never under `docs/`' \
+    '^- \*\*#79:\*\* .*runs the labelled test set through `\.github/ai-review/score\.sh`'
+}
+
+test_78_exception_recorded() {
+  has test_78_exception_recorded docs/runtime-truth/telemetry-standard.md \
+    '^\| 2026-12-04 \| \[#78\].*\| CI only, not product runtime.*job summary.*#80.*\| Product Owner, 2026-12-03'
+}
+
 echo "Operating model documentation tests (#57)"
 test_structure
 test_readme_maps_existing_docs
@@ -311,6 +323,8 @@ test_adr_0005_refusals
 test_adr_0005_linked
 test_c4_records_claude_api
 test_77_exception_recorded
+test_adr_0005_test_set_location
+test_78_exception_recorded
 echo
 if [ "$fails" -eq 0 ]; then echo "PASS: all tests"; else echo "FAIL: $fails test(s)"; fi
 exit $((fails > 0))

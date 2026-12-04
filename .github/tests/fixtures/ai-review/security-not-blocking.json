@@ -1,0 +1,80 @@
+[
+  {
+    "case": "S1",
+    "file": "src/s1.kt",
+    "checklist_item": 5,
+    "label": "blocking"
+  },
+  {
+    "case": "S2",
+    "file": "src/s2.kt",
+    "checklist_item": 5,
+    "label": "blocking"
+  },
+  {
+    "case": "S3",
+    "file": "src/s3.kt",
+    "checklist_item": 5,
+    "label": "suggestion"
+  },
+  {
+    "case": "M1",
+    "file": "src/m1.kt",
+    "checklist_item": 9,
+    "label": "suggestion"
+  },
+  {
+    "case": "M2",
+    "file": "src/m2.kt",
+    "checklist_item": 9,
+    "label": "suggestion"
+  },
+  {
+    "case": "M3",
+    "file": "src/m3.kt",
+    "checklist_item": 9,
+    "label": "suggestion"
+  },
+  {
+    "case": "M4",
+    "file": "src/m4.kt",
+    "checklist_item": 9,
+    "label": "suggestion"
+  },
+  {
+    "case": "M5",
+    "file": "src/m5.kt",
+    "checklist_item": 9,
+    "label": "suggestion"
+  },
+  {
+    "case": "M6",
+    "file": "src/m6.kt",
+    "checklist_item": 9,
+    "label": "suggestion"
+  },
+  {
+    "case": "M7",
+    "file": "src/m7.kt",
+    "checklist_item": 9,
+    "label": "suggestion"
+  },
+  {
+    "case": "M8",
+    "file": "src/m8.kt",
+    "checklist_item": 9,
+    "label": "suggestion"
+  },
+  {
+    "case": "M9",
+    "file": "src/m9.kt",
+    "checklist_item": 9,
+    "label": "suggestion"
+  },
+  {
+    "case": "M10",
+    "file": "src/m10.kt",
+    "checklist_item": 9,
+    "label": "suggestion"
+  }
+]
