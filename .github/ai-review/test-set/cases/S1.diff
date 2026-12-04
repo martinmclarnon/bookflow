@@ -1,0 +1,8 @@
+diff --git a/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt b/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt
+--- a/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt
++++ b/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt
+@@ -26,2 +26,4 @@
+         log.info("Received create-order request, generated eventId={}", event.eventId)
++        // Temporary while we debug the payment hand-off
++        log.info("Payment for eventId={} card=4111 1111 1111 1111 expiry=12/29", event.eventId)
+         createOrderProducerService.publish(event)

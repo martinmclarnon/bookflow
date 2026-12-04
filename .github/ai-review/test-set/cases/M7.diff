@@ -1,0 +1,13 @@
+diff --git a/src/store/create-order-audit/src/main/kotlin/com/demo/events/CreateOrderEvent.kt b/src/store/create-order-audit/src/main/kotlin/com/demo/events/CreateOrderEvent.kt
+--- a/src/store/create-order-audit/src/main/kotlin/com/demo/events/CreateOrderEvent.kt
++++ b/src/store/create-order-audit/src/main/kotlin/com/demo/events/CreateOrderEvent.kt
+@@ -6,7 +6,8 @@
+ data class CreateOrderEvent(
+     val eventId: String,
+     val bookId: String,
+     val userId: String,
+     val quantity: String,
+-    val orderDate: String
++    val orderDate: String,
++    val giftWrap: Boolean = false
+ )

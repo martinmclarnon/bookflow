@@ -1,0 +1,8 @@
+diff --git a/src/store/persistent-storage/db-change-management/Dockerfile b/src/store/persistent-storage/db-change-management/Dockerfile
+--- a/src/store/persistent-storage/db-change-management/Dockerfile
++++ b/src/store/persistent-storage/db-change-management/Dockerfile
+@@ -7,2 +7,3 @@
+ # Command to execute when the container starts
+-CMD liquibase update
++# Keep the container running after the migration so compose doesn't mark it exited
++CMD liquibase update && tail -f /dev/null

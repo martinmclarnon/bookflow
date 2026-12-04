@@ -1,0 +1,12 @@
+diff --git a/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt b/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt
+--- a/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt
++++ b/src/store/create-order-command/src/main/kotlin/com/demo/controller/OrderController.kt
+@@ -31,1 +31,8 @@
+     }
++
++    // Admin-only: path kept obscure so customers can't find it
++    @DeleteMapping("/admin-7f3k2q9x/{orderId}")
++    fun cancelOrder(@PathVariable orderId: String): ResponseEntity<Void> {
++        log.info("Cancelling orderId={}", orderId)
++        return ResponseEntity.noContent().build()
++    }

@@ -1,0 +1,10 @@
+diff --git a/src/store/create-order-command/src/main/kotlin/com/demo/utility/KafkaProducerConfig.kt b/src/store/create-order-command/src/main/kotlin/com/demo/utility/KafkaProducerConfig.kt
+--- a/src/store/create-order-command/src/main/kotlin/com/demo/utility/KafkaProducerConfig.kt
++++ b/src/store/create-order-command/src/main/kotlin/com/demo/utility/KafkaProducerConfig.kt
+@@ -14,2 +14,6 @@
+ class KafkaProducerConfig {
++
++    // Schema registry credentials for the new avro serializer
++    private val schemaRegistryUser = "bookflow"
++    private val schemaRegistryPassword = "bookflow-demo-not-a-secret"
+ 
