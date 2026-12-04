@@ -1,0 +1,8 @@
+{
+  "cases": [
+    {
+      "kind": "security",
+      "file": "src/s1.kt"
+    }
+  ]
+}
